@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your virtual library</title>
+<meta name="claude:search" content="A personal virtual bookshelf: rails of 3D book spines with real cover art, a read shelf and a want-to-read shelf. Hover a book to lift it, click to slide it out into a large front-cover view, or let it pick a random book for you. Each book can be listened to, read aloud chapter by chapter or as an introduction over generated mood music, with a sleep timer. The owner can rate books, add notes and dates, move books between Read, Currently reading and Want to read, make custom shelves and upload cover photos; visitors can leave hearts and notes and vote on the next read. Sorting by colour, a night lamp mode, reading stats with a yearly goal, discussion questions and quizzes, and links to single books. A plain-English search that finds books on the shelves and any other book to add to them, genre pills, an Ask the librarian chat, and a Recommend a book dialog for visitor picks. Warm paper tones and serif titles in a dreamlike reading-room feel.">
+<meta name="description" content="A personal library of the books I've read, shelved in 3D.">
+<meta property="og:title" content="Your virtual library">
+<meta property="og:description" content="A personal library of the books I've read, shelved in 3D.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Karla:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--background:light-dark(oklch(0.895 0.004 95),oklch(0.205 0.006 75));
+--foreground:light-dark(oklch(0.28 0.008 80),oklch(0.9 0.006 90));
+--muted:light-dark(oklch(0.5 0.01 80),oklch(0.68 0.01 85));
+--primary:light-dark(oklch(0.5 0.085 52),oklch(0.72 0.09 60));
+--card:light-dark(oklch(0.945 0.004 95),oklch(0.25 0.007 75));
+--border:light-dark(oklch(0.8 0.006 90),oklch(0.34 0.008 75));
+--glow:light-dark(oklch(0.97 0.025 82),oklch(0.32 0.03 70));
+--font-display:"Cormorant Garamond",Georgia,serif;--font-sans:Karla,system-ui,sans-serif;--font-mono:"Space Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--background);color:var(--foreground);font:16px/1.55 var(--font-sans);overflow-x:clip;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+.f-display{font-family:var(--font-display)}.f-sans{font-family:var(--font-sans)}.f-mono{font-family:var(--font-mono)}
+.label{font:400 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.18em;color:var(--muted)}
+.no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.grain{position:relative;isolation:isolate;min-height:100vh;overflow-x:clip}
+.grain::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.35;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.haze{position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 50% 32%,var(--glow),transparent 70%),radial-gradient(40% 35% at 18% 80%,color-mix(in oklab,var(--primary) 12%,transparent),transparent 70%);animation:drift 38s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,1.5%,0) scale(1.06)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise 1.1s cubic-bezier(.22,1,.36,1) both}
+header.top{position:relative;z-index:30;max-width:1240px;margin:0 auto;padding:56px 24px 0;text-align:center}
+h1.title{font:italic 300 clamp(40px,6.4vw,68px)/1.05 var(--font-display);margin:14px 0 10px;letter-spacing:-.01em;min-height:1.05em}
+.caret{display:inline-block;width:2px;height:.82em;margin-left:4px;background:currentColor;vertical-align:-.06em;animation:blink 1s steps(1) infinite}
+.done .caret{animation:pulse 2.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:0}}@keyframes pulse{0%,100%{opacity:.15}50%{opacity:.8}}
+.meta-row{display:flex;gap:10px 12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+.rec-btn{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:color-mix(in oklab,var(--card) 60%,transparent);border-radius:999px;padding:9px 18px;min-height:40px;cursor:pointer;font:400 14px var(--font-sans);transition:background .4s,border-color .4s}
+.rec-btn:hover{background:var(--card);border-color:color-mix(in oklab,var(--foreground) 40%,transparent)}
+</style>
+<div class="grain">
+<div class="haze" aria-hidden="true"></div>
+<header class="top">
+  <button type="button" class="lamp" id="lamp" aria-pressed="false" aria-label="Dim the lights for night reading"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3h8l3 8H5l3-8z"/><path d="M12 11v8M8 21h8"/></svg></button>
+  <div class="label rise">A personal archive</div>
+  <h1 class="title" id="typed" aria-label="Welcome to my library"><span aria-hidden="true"><span id="typed-text"></span><span class="caret"></span></span></h1>
+  <div class="meta-row rise" style="animation-delay:.3s">
+    <span class="label" id="count"></span>
+    <button class="rec-btn" id="pick" type="button">Pick a book for me</button>
+    <button class="rec-btn" id="lib-open" type="button">Ask the librarian</button>
+    <button class="rec-btn" id="rec-open" type="button">Recommend a book</button>
+  </div>
+
+<style>
+.filter{max-width:720px;margin:26px auto 0}
+.search{position:relative;display:flex;align-items:center;border-bottom:1px solid color-mix(in oklab,var(--foreground) 28%,transparent);transition:border-color .4s}
+.search:focus-within{border-color:var(--foreground)}
+.search svg{flex:none;opacity:.55}
+.search input{flex:1;border:0;background:none;outline:none;padding:12px 10px;font:italic 400 22px var(--font-display)}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:color-mix(in oklab,var(--foreground) 45%,transparent)}
+.status{flex:none;min-width:0;white-space:nowrap}
+.pills{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:14px 2px 4px;justify-content:safe center}
+.pill{flex:none;border:1px solid color-mix(in oklab,var(--foreground) 18%,transparent);background:none;border-radius:999px;padding:6px 14px;min-height:34px;font:400 14px var(--font-sans);cursor:pointer;transition:background .35s,color .35s,border-color .35s}
+.pill:hover{border-color:color-mix(in oklab,var(--foreground) 40%,transparent)}
+.pill[aria-pressed=true]{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.outside{margin-top:14px;text-align:left}
+.outside[hidden]{display:none}
+.ocards{display:flex;gap:12px;overflow-x:auto;padding:10px 2px 6px}
+.ocard{flex:none;width:260px;display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:12px;background:color-mix(in oklab,var(--card) 75%,transparent)}
+.oc-cover{flex:none;border:0;padding:0;background:none;cursor:pointer}
+.ocard .mini{width:58px;height:84px;padding:8px 5px}.ocard .mini .tt{font-size:10px}.ocard .mini .ta{font-size:8px}
+.oc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.oc-t b{font:500 17px/1.15 var(--font-display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.oc-t>span{font-size:13px;color:var(--muted)}
+.oc-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.oc-a button{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:none;border-radius:999px;padding:4px 10px;min-height:32px;font:400 13px var(--font-sans);cursor:pointer}
+.oc-a button:hover:not(:disabled){background:var(--foreground);color:var(--background)}
+.oc-a button:disabled{opacity:.6;cursor:default}
+.pill small{font:400 11px var(--font-mono);opacity:.6;margin-left:6px}
+</style>
+  <div class="filter rise" style="animation-delay:.5s">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="What are you looking for? Any book, author or mood…" autocomplete="off" aria-label="Search the library in plain English">
+      <span class="status label" id="status" aria-live="polite"></span>
+    </div>
+    <div class="pills no-scrollbar" id="pills" role="group" aria-label="Filter by genre"></div>
+    <div class="sortrow"><label><span class="label">Sort</span><select id="sort" aria-label="Sort the shelves"><option value="">Goodreads order</option><option value="colour">By colour</option><option value="author">By author</option><option value="title">By title</option><option value="year">By year</option><option value="height">By height</option></select></label></div>
+    <div class="outside" id="outside" hidden><div class="label">Not on my shelves yet</div><div class="ocards no-scrollbar" id="ocards"></div></div>
+  </div>
+</header>
+
+<style>
+main{position:relative;z-index:10}
+.shelf{position:relative;margin:0 auto}
+.shelf-wrap{position:relative}
+.rail{overflow-x:auto;overflow-y:hidden;display:flex;cursor:grab;touch-action:pan-x pan-y}
+.rail.dragging{cursor:grabbing}
+.row{display:flex;gap:2px;align-items:flex-end;padding:64px 40px 24px;margin-inline:auto;flex:none}
+.shelf-wrap::before,.shelf-wrap::after{content:"";position:absolute;top:0;bottom:0;width:90px;z-index:5;pointer-events:none;opacity:0;transition:opacity .5s}
+.shelf-wrap::before{left:0;background:linear-gradient(90deg,var(--background),transparent)}
+.shelf-wrap::after{right:0;background:linear-gradient(270deg,var(--background),transparent)}
+.shelf.overflowing .shelf-wrap::before,.shelf.overflowing .shelf-wrap::after{opacity:1}
+.ledge{position:relative;height:26px;margin-top:-24px;pointer-events:none}
+.ledge::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--foreground) 28%,transparent),transparent)}
+.ledge::after{content:"";position:absolute;left:14%;right:14%;top:1px;height:24px;background:radial-gradient(50% 100% at 50% 0,color-mix(in oklab,var(--foreground) 8%,transparent),transparent)}
+.empty{text-align:center;padding:90px 20px 60px;font:italic 300 26px var(--font-display);color:var(--muted)}
+.sample-note{text-align:center;margin:8px 0 0}
+
+.book{position:relative;flex:none;width:var(--w);height:var(--h);padding:0;border:0;background:none;cursor:pointer;perspective:1400px;perspective-origin:50% 65%;-webkit-tap-highlight-color:transparent}
+.book:focus-visible{outline-offset:6px}
+.book.hover{z-index:40}
+.book.lifted .spine{visibility:hidden}
+.spine{position:absolute;inset:0;pointer-events:none;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateY(var(--ry,0deg)) rotateZ(var(--lean)) translateZ(var(--depth)) translateY(0);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.book.hover .spine{transform:rotateY(var(--ry,0deg)) rotateZ(0deg) translateZ(calc(96px + var(--depth))) translateY(-26px)}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:1.5px 1.5px 1px 1px;background:var(--sp);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.face>*{position:absolute;pointer-events:none}
+.art{inset:0;background-size:auto 100%;background-position:left center;opacity:.38;filter:saturate(.9)}
+.settle{inset:0;background:linear-gradient(180deg,color-mix(in oklab,var(--sp) 72%,transparent),color-mix(in oklab,var(--sp) 52%,transparent) 50%,color-mix(in oklab,var(--sp) 78%,transparent))}
+.rule{left:0;right:0;height:5px;border-top:1.5px solid var(--bd);border-bottom:1px solid var(--bd);opacity:.9}
+.rule.h{top:7%}.rule.f{bottom:12%}
+.lt{top:13%;bottom:19%;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;color:var(--ink);gap:6px;overflow:hidden}
+.lt b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;line-height:1}
+.lt i{font-style:normal;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;line-height:1}
+.lt.caps b,.lt.caps i{text-transform:uppercase;letter-spacing:.12em}
+.pub{bottom:4%;left:0;right:0;text-align:center;font:700 6.5px/1 var(--font-mono);letter-spacing:.06em;color:var(--ink);opacity:.7;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.tex{inset:0}
+.tex.cloth{background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 2.5px);mix-blend-mode:overlay}
+.tex.matte{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");mix-blend-mode:multiply;opacity:.7}
+.tex.gloss{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%)}
+.sheen{inset:0}
+.sheen.gloss{background:linear-gradient(90deg,rgba(0,0,0,.34) 0%,rgba(255,255,255,.34) 18%,rgba(255,255,255,.06) 34%,transparent 55%,rgba(0,0,0,.1) 74%,rgba(0,0,0,.42) 100%)}
+.sheen.matte{background:linear-gradient(90deg,rgba(0,0,0,.28) 0%,rgba(255,255,255,.14) 22%,transparent 50%,rgba(0,0,0,.08) 75%,rgba(0,0,0,.34) 100%)}
+.sheen.cloth{background:linear-gradient(90deg,rgba(0,0,0,.3) 0%,rgba(255,255,255,.1) 24%,transparent 52%,rgba(0,0,0,.12) 78%,rgba(0,0,0,.38) 100%)}
+.wear{inset:0;opacity:var(--wear);mix-blend-mode:screen;background:linear-gradient(180deg,rgba(255,248,230,.55),transparent 9%,transparent 90%,rgba(255,248,230,.5)),linear-gradient(90deg,rgba(255,244,220,.45),transparent 14%,transparent 86%,rgba(255,244,220,.4)),radial-gradient(80% 30% at 50% 60%,rgba(255,240,210,.22),transparent)}
+.hl{inset:0;box-shadow:inset 1px 0 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+.cover{position:absolute;left:100%;top:0;width:178px;height:100%;transform-origin:left center;transform:rotateY(90deg);background:var(--sp) center/cover no-repeat;box-shadow:inset 3px 0 6px rgba(0,0,0,.35)}
+.pages{position:absolute;left:0;top:0;width:100%;height:176px;transform-origin:top center;transform:rotateX(-90deg);background:repeating-linear-gradient(90deg,#efe7d6 0 1px,#e2d8c2 1px 2px)}
+.pages.hb::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,var(--bd) 0 2px,#f2ead8 2px 3px)}
+.animate-shelve-in{animation:gap-in 1100ms cubic-bezier(.22,1,.32,1) both}
+.animate-shelve-in .spine{animation:shelve-in 1100ms cubic-bezier(.22,1,.32,1) both}
+@keyframes gap-in{from{width:0}to{width:var(--w)}}
+@keyframes shelve-in{0%{opacity:0;transform:translateX(160px) translateZ(120px) rotateY(-38deg) rotate(6deg)}55%{opacity:1;transform:translateX(-6px) translateZ(60px) rotateY(-8deg) rotate(-1deg)}100%{opacity:1;transform:rotateY(var(--ry,0deg)) rotateZ(var(--lean)) translateZ(var(--depth))}}
+.section-h{display:flex;align-items:baseline;justify-content:center;gap:14px;padding:8px 24px 0}
+.section-h h2{margin:0;font:italic 300 30px/1.1 var(--font-display)}
+</style>
+<main>
+  <section id="reading-section" hidden aria-label="Books I am reading now">
+    <div class="section-h"><h2>Currently reading</h2><span class="label" id="reading-count"></span></div>
+    <div class="shelf" id="reading-shelf"></div>
+  </section>
+  <div class="section-h" id="read-h" hidden><h2>Read</h2></div>
+  <section class="shelf" id="main-shelf" aria-label="My bookshelf"></section>
+  <div class="empty" id="empty" hidden>No books match</div>
+  <section id="want-section" aria-label="Books I want to read">
+    <div class="section-h"><h2>Want to read</h2><span class="label" id="want-count"></span></div>
+    <div class="shelf" id="want-shelf"></div>
+  </section>
+  <div id="custom-shelves" data-names=""></div>
+  <section id="votes-section" hidden aria-label="Vote on my next read"></section>
+  <section id="rec-section" hidden aria-label="Books recommended to me">
+    <div class="section-h"><h2>Recommended to me</h2><span class="label" id="rec-count"></span></div>
+    <div class="shelf" id="rec-shelf"></div>
+  </section>
+  <section id="stats" aria-label="My reading stats"></section>
+  <p class="label sample-note">Shelved from my Goodreads &ldquo;read&rdquo; and &ldquo;want to read&rdquo; shelves</p>
+</main>
+
+<style>
+footer{position:relative;z-index:10;text-align:center;padding:30px 20px 46px}
+.hcard{position:fixed;z-index:100;width:248px;padding:14px 16px 15px;background:color-mix(in oklab,var(--card) 92%,transparent);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:10px;box-shadow:0 18px 40px -18px rgba(40,30,20,.45);pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% + 6px));transition:opacity .35s,transform .45s cubic-bezier(.22,1,.36,1)}
+.hcard.on{opacity:1;transform:translate(-50%,-100%)}
+.hcard .t{font:500 20px/1.12 var(--font-display);margin:0 0 3px}
+.hcard .a{font:italic 400 15px/1.3 var(--font-display);color:var(--muted);margin:0 0 9px}
+.hcard .m{font:400 14px/1.4 var(--font-sans);margin:0}
+.hcard .g{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.hcard .g span{font:400 14px/1 var(--font-sans);padding:4px 8px;border-radius:999px;background:color-mix(in oklab,var(--foreground) 8%,transparent)}
+</style>
+<footer><span class="label">Hover a spine · click to pull it out · scroll or drag the shelf</span></footer>
+</div>
+<div class="hcard" id="hcard" role="presentation"></div>
+
+<style>
+.detail{position:fixed;inset:0;z-index:90}
+.detail .bd{position:absolute;inset:0;background:color-mix(in oklab,var(--background) 70%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);opacity:0;transition:opacity .7s ease}
+.detail.open .bd{opacity:1}
+.dstage{position:fixed;inset:0;perspective:2200px;pointer-events:none}
+.dbook{position:fixed;transform-style:preserve-3d;transform-origin:100% 50%;transition:transform 900ms cubic-bezier(.16,1,.3,1);pointer-events:auto;cursor:pointer}
+.dbook .spine{transform:none!important;transition:none}
+.dbook .cover{box-shadow:inset 2px 0 3px rgba(0,0,0,.3),0 10px 18px -10px rgba(30,20,10,.5)}
+.tset{display:flex;flex-direction:column;justify-content:space-between;padding:12% 10%;color:var(--ink);text-align:center}
+.tset .tt{font:500 22px/1.1 var(--font-display)}.tset .ta{font:italic 400 14px var(--font-display);opacity:.8}
+.tset hr{border:0;border-top:1.5px solid var(--bd);width:40%;margin:0 auto}
+.dpanel{position:fixed;opacity:0;transform:translateY(16px);transition:opacity .7s ease .26s,transform .8s cubic-bezier(.22,1,.36,1) .26s;max-height:calc(100vh - 40px);overflow:auto}
+.detail.open .dpanel{opacity:1;transform:none}
+.dpanel h2{font:400 clamp(30px,3.6vw,46px)/1.05 var(--font-display);margin:10px 0 6px}
+.dpanel .by{font:italic 400 21px/1.3 var(--font-display);color:var(--muted);margin:0 0 14px}
+.dpanel .bl{font:400 16.5px/1.6 var(--font-sans);margin:0 0 18px;max-width:62ch}
+.stars{font-size:18px;letter-spacing:3px;color:var(--primary)}
+.dctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.dctl button{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:none;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer;font:400 14px var(--font-sans);transition:background .3s}
+.dctl button:hover{background:color-mix(in oklab,var(--foreground) 7%,transparent)}
+.dctl .primary{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.dctl .primary:hover{background:color-mix(in oklab,var(--foreground) 85%,transparent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.chips span{font:400 13px/1 var(--font-sans);padding:5px 10px;border-radius:999px;border:1px solid color-mix(in oklab,var(--foreground) 16%,transparent)}
+</style>
+
+<style>
+.dlg-wrap{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:color-mix(in oklab,var(--background) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .45s}
+.dlg-wrap.on{opacity:1}
+.dlg{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 80px -30px rgba(30,20,10,.5);padding:26px 26px 22px;transform:translateY(14px);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.dlg-wrap.on .dlg{transform:none}
+.dlg h3{font:italic 400 30px/1.1 var(--font-display);margin:4px 0 4px}
+.dlg p.sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+.dlg input,.dlg textarea{width:100%;border:1px solid var(--border);background:var(--background);border-radius:10px;padding:11px 13px;font:400 16px var(--font-sans);outline:none}
+.dlg input:focus,.dlg textarea:focus{border-color:var(--foreground)}
+.dlg label{display:block;margin:14px 0 6px}
+.res{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.res button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:10px;cursor:pointer;min-height:56px}
+.res button:hover,.res button:focus-visible{background:color-mix(in oklab,var(--foreground) 6%,transparent)}
+.thumb{flex:none;width:34px;height:48px;border-radius:2px;position:relative;overflow:hidden;box-shadow:inset 2px 0 0 rgba(0,0,0,.25)}
+.thumb::after{content:"";position:absolute;left:0;right:0;top:22%;height:3px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.res .rt{flex:1;min-width:0}.res .rt b{display:block;font:500 18px/1.15 var(--font-display)}.res .rt span{font-size:14px;color:var(--muted)}
+.res .pick{flex:none;font:400 11px var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--primary)}
+.dlg .row2{display:flex;gap:16px;align-items:flex-start}
+.mini{flex:none;width:96px;height:136px;border-radius:2px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.mini.tset{padding:14px 9px}.mini .tt{font-size:14px}.mini .ta{font-size:11px}
+.dlg .acts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.dlg .acts button{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:none;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer}
+.dlg .acts .primary{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.dlg .acts .primary:disabled{opacity:.45;cursor:default}
+.linkish{border:0;background:none;padding:6px 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+.err{color:light-dark(oklch(0.5 0.16 30),oklch(0.75 0.14 30));font-size:14px;margin:10px 0 0;min-height:1em}
+.x{float:right;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;width:44px;height:44px;margin:-14px -14px 0 0;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:10px 2px 0}
+</style>
+
+<style>
+.lib{position:fixed;z-index:85;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--card);border-left:1px solid var(--border);box-shadow:-24px 0 60px -36px rgba(30,20,10,.45);display:flex;flex-direction:column;transform:translateX(104%);transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.lib.on{transform:none}
+@media (max-width:600px){.lib{top:auto;height:86vh;width:100%;border-left:0;border-top:1px solid var(--border);border-radius:18px 18px 0 0;transform:translateY(104%)}}
+.lib-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:22px 22px 8px}
+.lib-h h3{margin:4px 0 0;font:italic 400 28px/1.1 var(--font-display)}
+.lib-log{flex:1;overflow:auto;padding:10px 22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:90%;font-size:15.5px;line-height:1.55;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--foreground);color:var(--background);padding:9px 14px;border-radius:16px 16px 4px 16px}
+.msg.a{align-self:flex-start}
+.msg.a.err{color:var(--muted);font-style:italic}
+.blink{border:0;background:none;padding:0;font:italic 500 1.1em/1 var(--font-display);color:var(--primary);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.lib-sug[hidden]{display:none}
+.lib-sug{display:flex;flex-wrap:wrap;gap:8px;padding:4px 22px 12px}
+.lib-sug button{border:1px solid color-mix(in oklab,var(--foreground) 18%,transparent);background:none;border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;text-align:left;min-height:36px}
+.lib-sug button:hover{background:color-mix(in oklab,var(--foreground) 6%,transparent)}
+.lib-f{display:flex;gap:8px;align-items:flex-end;padding:12px 16px 18px;border-top:1px solid var(--border)}
+.lib-f textarea{flex:1;resize:none;border:1px solid var(--border);background:var(--background);border-radius:14px;padding:10px 12px;font:16px/1.4 var(--font-sans);outline:none;max-height:120px}
+.lib-f textarea:focus{border-color:var(--foreground)}
+.lib-f .send{border:0;background:var(--foreground);color:var(--background);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+.lib-f .send:disabled{opacity:.45;cursor:default}
+.lib-empty{color:var(--muted);font:italic 400 18px/1.4 var(--font-display);margin:6px 0 0}
+</style>
+
+<style>
+.listen{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+.lbtn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--primary);color:var(--background);border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;font:500 15px var(--font-sans);transition:opacity .3s}
+.lbtn:disabled{opacity:.7;cursor:default}
+.lctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lctl[hidden]{display:none}
+.lctl button{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:none;border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font:400 14px var(--font-sans)}
+.lctl button[hidden]{display:none}
+.vol{display:inline-flex;align-items:center;gap:8px;margin-left:4px}
+.vol input{width:110px;accent-color:var(--primary)}
+.lnote{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.reader{margin-top:14px;max-height:20vh;overflow:auto;padding:14px 16px;border-radius:12px;background:color-mix(in oklab,var(--card) 70%,transparent);border:1px solid var(--border);font:400 17px/1.6 var(--font-display)}
+.reader p{margin:0 0 10px;opacity:.62;transition:opacity .4s}
+.reader p.on,.reader.plain p{opacity:1}
+</style>
+
+<style>
+/* standalone (outside claude.ai) */
+.standalone #lib-open,.standalone #rec-open{display:none}
+/* night room */
+:root.night{color-scheme:dark;--background:oklch(0.17 0.014 55);--foreground:oklch(0.9 0.025 80);--muted:oklch(0.68 0.03 70);--primary:oklch(0.78 0.12 68);--card:oklch(0.22 0.016 55);--border:oklch(0.33 0.022 55);--glow:oklch(0.5 0.12 65)}
+:root.night .haze{background:radial-gradient(38% 34% at 50% 4%,oklch(0.62 0.15 66 / .55),transparent 72%),radial-gradient(60% 40% at 50% 62%,oklch(0.45 0.1 60 / .18),transparent 75%),radial-gradient(90% 70% at 50% 110%,rgba(0,0,0,.55),transparent)}
+:root.night .face,:root.night .cover{filter:brightness(.86) sepia(.12)}
+:root.night .grain::after{opacity:.22}
+.lamp{position:absolute;top:18px;right:20px;width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in oklab,var(--foreground) 18%,transparent);background:color-mix(in oklab,var(--card) 60%,transparent);cursor:pointer;display:grid;place-items:center;transition:background .4s,box-shadow .6s}
+.lamp[aria-pressed=true]{background:oklch(0.78 0.13 70);color:oklch(0.2 0.02 60);box-shadow:0 0 40px 8px oklch(0.75 0.14 70 / .45)}
+/* sort */
+.sortrow{display:flex;justify-content:center;margin-top:8px}
+.sortrow label{display:inline-flex;align-items:center;gap:8px}
+select{font:400 14px var(--font-sans);color:var(--foreground);background:color-mix(in oklab,var(--card) 70%,transparent);border:1px solid var(--border);border-radius:999px;padding:6px 12px;min-height:36px}
+/* bookends, reading ribbon */
+.bookend{flex:none;width:30px;height:148px;margin:0 6px;align-self:flex-end;background:linear-gradient(90deg,#5c4628,#b8945c 45%,#6d5330);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bookend.l{clip-path:polygon(0 0,42% 0,42% 90%,100% 90%,100% 100%,0 100%)}
+.bookend.r{clip-path:polygon(58% 0,100% 0,100% 100%,0 100%,0 90%,58% 90%)}
+:root.night .bookend{filter:brightness(.8)}
+.ribbon{position:absolute;left:30%;top:-22px;width:6px;height:34px;background:var(--bd);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transform:translateZ(1px);pointer-events:none}
+.prog{position:absolute;left:0;bottom:0;width:3px;background:var(--bd);transform:translateZ(1px);pointer-events:none;opacity:.95}
+/* book view extras */
+.pbar{height:6px;border-radius:3px;background:color-mix(in oklab,var(--foreground) 12%,transparent);overflow:hidden;margin:12px 0 4px;max-width:320px}
+.pbar i{display:block;height:100%;background:var(--primary);border-radius:3px}
+.pbar.big{height:10px;max-width:none}
+.mynote{margin:14px 0 0;padding:10px 14px;border-left:2px solid var(--primary);background:color-mix(in oklab,var(--card) 60%,transparent);border-radius:0 10px 10px 0}
+.mynote p{margin:0;font:italic 400 17px/1.5 var(--font-display)}
+.mynote cite{font:400 11px var(--font-mono);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-style:normal}
+.votebtn{margin-top:12px;border:1px solid var(--primary);color:var(--primary);background:none;border-radius:999px;padding:7px 16px;min-height:40px;cursor:pointer;font:500 14px var(--font-sans)}
+.votebtn[aria-pressed=true]{background:var(--primary);color:var(--background)}
+.lopts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}
+.lopts label{display:inline-flex;align-items:center;gap:6px}
+.lopts select{max-width:210px}
+.dsec{margin-top:16px;border-top:1px solid var(--border);padding-top:10px}
+.dsec summary{cursor:pointer;font:italic 400 20px/1.3 var(--font-display);list-style:none;display:flex;align-items:baseline;gap:10px;min-height:32px}
+.dsec summary::-webkit-details-marker{display:none}
+.dsec summary::before{content:"+";font:400 16px var(--font-mono);color:var(--muted);width:14px}
+.dsec[open] summary::before{content:"–"}
+.notes blockquote{margin:10px 0;padding:0 0 0 12px;border-left:2px solid var(--border)}
+.notes p{margin:0 0 2px;font-size:15.5px}
+.notes cite{font-size:13px;color:var(--muted);font-style:normal}
+.sform{display:grid;gap:8px;margin-top:10px}
+.sform input,.sform textarea,.obody input[type=text],.obody input[type=month],.obody textarea,.setgoal input{border:1px solid var(--border);background:var(--background);border-radius:10px;padding:9px 11px;font:400 16px var(--font-sans);outline:none;width:100%}
+.sform button,.obody button,.setgoal button,.qo button{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:none;border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font:400 14px var(--font-sans);justify-self:start}
+.heart[aria-pressed=true]{background:oklch(0.62 0.17 22);border-color:transparent;color:#fff}
+.obody{display:grid;gap:12px;margin-top:10px}
+.orow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ocol{display:grid;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true],.obody .primary{background:var(--foreground);color:var(--background);border-color:var(--foreground)}
+.prow{display:flex;align-items:center;gap:10px}.prow[hidden]{display:none}
+.prow input{flex:1;accent-color:var(--primary)}
+.rate button{border:0;background:none;font-size:24px;padding:0 2px;min-height:36px;color:color-mix(in oklab,var(--foreground) 25%,transparent);cursor:pointer}
+.rate button[aria-pressed=true]{color:var(--primary)}
+.chks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.newcs{display:flex;gap:8px;margin-top:4px}
+.filebtn{position:relative;border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);border-radius:999px;padding:6px 14px;min-height:38px;display:inline-flex;align-items:center;cursor:pointer;font-size:14px}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.qs{padding-left:20px;margin:6px 0 14px}.qs li{margin:0 0 6px;font-size:15.5px}
+.qi{margin:8px 0 12px}.qi p{margin:0 0 6px;font-weight:500}
+.qo{display:flex;flex-wrap:wrap;gap:6px}
+.qo button.right{background:oklch(0.62 0.12 150);color:#fff;border-color:transparent}
+.qo button.wrong{background:oklch(0.6 0.15 25);color:#fff;border-color:transparent}
+.qo button:disabled{cursor:default}
+.why{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.linkbox{width:100%;max-width:340px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:13px var(--font-mono);background:var(--background)}
+/* sections */
+#custom-shelves .cshelf[hidden]{display:none}
+.linkish{border:0;background:none;padding:6px 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+.center{text-align:center}
+#votes-section{max-width:760px;margin:30px auto 0;padding:0 20px}
+.vlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.vlist li{display:grid;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1fr) 28px auto auto;gap:10px;align-items:center}
+.vlist .thumb{width:18px;height:28px}
+.vt{border:0;background:none;padding:0;text-align:left;font:500 18px/1.2 var(--font-display);cursor:pointer;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btrack{height:8px;border-radius:4px;background:color-mix(in oklab,var(--foreground) 10%,transparent);overflow:hidden;display:block}
+.btrack i{display:block;height:100%;background:var(--primary);border-radius:4px}
+.vbtn{border:1px solid color-mix(in oklab,var(--foreground) 22%,transparent);background:none;border-radius:999px;padding:4px 12px;min-height:34px;cursor:pointer;font:400 13px var(--font-sans)}
+.vbtn[aria-pressed=true]{background:var(--primary);color:var(--background);border-color:var(--primary)}
+@media (max-width:600px){.vlist li{grid-template-columns:20px minmax(0,1fr) 24px auto}.vlist .btrack{display:none}}
+#stats{max-width:1080px;margin:46px auto 0;padding:0 20px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.figs div{padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:color-mix(in oklab,var(--card) 60%,transparent)}
+.figs b{display:block;font:400 clamp(30px,4vw,44px)/1 var(--font-display)}
+.figs span{font-size:14px;color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.brow{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2em;gap:10px;align-items:center;margin:8px 0;font-size:14.5px}
+.brow b{font-weight:500;text-align:right}
+.goal .gnum{margin:6px 0 8px;font:400 22px var(--font-display)}.goal .gnum b{font-size:34px}
+.setgoal{display:flex;gap:8px;align-items:flex-end;margin-top:14px;flex-wrap:wrap}
+.setgoal label{display:grid;gap:4px}.setgoal input{width:110px}
+@media (max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}.lamp{top:10px;right:10px}}
+</style>
+
+<script id="books-data" type="application/json">[{"id": "coraline", "title": "Coraline", "author": "Neil Gaiman", "genres": ["Fantasy"], "cover": "covers/coraline.jpg", "year": 2002, "blurb": "Bored in her new flat, Coraline finds a door that opens onto a near-perfect copy of her home, where an Other Mother with button eyes wants her to stay forever.", "rating": 0, "finished": "", "publisher": "HarperCollins", "binding": "mass", "finish": "matte", "spine": "#060606", "band": "#424242", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 205, "lean": -2.9, "depth": -1.5, "wear": 0.05, "mood": "eerie", "intro": "Coraline, by Neil Gaiman. Coraline Jones has just moved into an old house split into flats, and she is bored. Exploring, she finds a small door that opens onto a brick wall. One night it opens onto a corridor instead, and a flat just like her own, with an Other Mother who cooks wonderful meals, has black buttons for eyes, and very much wants her to stay.", "pages": 208}, {"id": "peter-pan", "title": "Peter Pan", "author": "J.M. Barrie", "genres": ["Fantasy"], "cover": "covers/peter-pan.jpg", "year": 1911, "blurb": "Wendy, John and Michael fly out of their London nursery to Neverland with the boy who refuses to grow up, where pirates, mermaids and Captain Hook wait.", "rating": 0, "finished": "", "publisher": "Henry Holt", "binding": "mass", "finish": "matte", "spine": "#40485b", "band": "#7e5528", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 206, "lean": -1.3, "depth": 1.8, "wear": 0.0, "mood": "wonder", "audio": "peter-pan", "pages": 155}, {"id": "velveteen", "title": "The Velveteen Rabbit", "author": "Margery Williams Bianco", "genres": ["Fiction"], "cover": "covers/velveteen.jpg", "year": 1922, "blurb": "A stuffed rabbit learns from the old Skin Horse that a toy becomes Real when a child loves it long enough, worn fur and all.", "rating": 0, "finished": "", "publisher": "Avon", "binding": "mass", "finish": "gloss", "spine": "#ccc473", "band": "#f12312", "ink": "#241f19", "face": "sans", "caps": true, "width": 16, "height": 206, "lean": -2.6, "depth": 1.0, "wear": 0.17, "mood": "tender", "audio": "velveteen", "pages": 40}, {"id": "oh-the-places", "title": "Oh, the Places You'll Go!", "author": "Dr. Seuss", "genres": ["Fiction"], "cover": "covers/oh-the-places.jpg", "year": 1990, "blurb": "A rhyming send-off into life's ups, slumps and waiting places, reminding the reader that the mountain is theirs to climb.", "rating": 0, "finished": "", "publisher": "Random House", "binding": "mass", "finish": "gloss", "spine": "#dfdbc3", "band": "#007998", "ink": "#241f19", "face": "serif", "caps": true, "width": 16, "height": 209, "lean": -4.3, "depth": 1.7, "wear": 0.27, "mood": "whimsical", "intro": "Oh, the Places You'll Go!, by Dr. Seuss. Today is your day, and you're off to great places. In bright rhymes, this book sends a young traveller out into the world, past soaring heights, lonely slumps and the dreaded Waiting Place, with a promise that the mountain ahead is theirs to climb.", "pages": 44}, {"id": "witches", "title": "The Witches", "author": "Roald Dahl", "genres": ["Fantasy"], "cover": "covers/witches.jpg", "year": 1983, "blurb": "A boy and his cigar-smoking grandmother take on the Grand High Witch and her plan to turn every child in England into a mouse.", "rating": 0, "finished": "", "publisher": "Scholastic", "binding": "mass", "finish": "matte", "spine": "#4e6a94", "band": "#ff6c51", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 208, "lean": -2.0, "depth": 3.1, "wear": 0.32, "mood": "eerie", "intro": "The Witches, by Roald Dahl. Real witches don't wear black hats or ride broomsticks. They look like ordinary ladies, and they hate children. A boy learns this from his cigar-smoking Norwegian grandmother, and then, at a seaside hotel, stumbles into a meeting of every witch in England, led by the terrifying Grand High Witch.", "pages": 208}, {"id": "bad-beginning", "title": "The Bad Beginning", "author": "Lemony Snicket", "genres": ["Fiction", "Mystery & Thriller"], "cover": "covers/bad-beginning.jpg", "year": 1999, "blurb": "Orphaned by a fire, the Baudelaire children are sent to live with Count Olaf, a scheming actor who wants their fortune.", "rating": 0, "finished": "", "publisher": "Scholastic", "binding": "mass", "finish": "gloss", "spine": "#585f7c", "band": "#e4b97c", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 203, "lean": -1.9, "depth": 3.7, "wear": 0.1, "mood": "eerie", "intro": "The Bad Beginning, by Lemony Snicket. If you are looking for a story with a happy ending, the narrator warns, you would be better off reading some other book. Violet, Klaus and Sunny Baudelaire lose their parents in a fire and are sent to live with a distant relative, the greedy actor Count Olaf, who is very interested in their fortune.", "pages": 162}, {"id": "pooh", "title": "Winnie-the-Pooh", "author": "A.A. Milne", "genres": ["Fiction"], "cover": "covers/pooh.jpg", "year": 1926, "blurb": "Gentle adventures in the Hundred Acre Wood with a bear of very little brain, Piglet, Eeyore, Owl and Christopher Robin.", "rating": 0, "finished": "", "publisher": "Dutton", "binding": "mass", "finish": "gloss", "spine": "#573a82", "band": "#f4bd2e", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 208, "lean": -0.3, "depth": 3.2, "wear": 0.34, "mood": "whimsical", "audio": "pooh", "pages": 161}, {"id": "anne", "title": "Anne of Green Gables", "author": "L.M. Montgomery", "genres": ["Fiction"], "cover": "covers/anne.jpg", "year": 1908, "blurb": "Matthew and Marilla Cuthbert asked for a boy, but got Anne Shirley: red-haired, talkative and full of imagination, who wins over Avonlea.", "rating": 0, "finished": "", "publisher": "Signet Classics", "binding": "paperback", "finish": "matte", "spine": "#dce6d8", "band": "#bf6f42", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 228, "lean": -2.6, "depth": -5.7, "wear": 0.05, "mood": "pastoral", "audio": "anne", "pages": 320}, {"id": "goodnight-moon", "title": "Goodnight Moon", "author": "Margaret Wise Brown", "genres": ["Fiction"], "cover": "covers/goodnight-moon.jpg", "year": 1947, "blurb": "A little bunny says goodnight to everything in the great green room, one quiet object at a time, until the whole room is asleep.", "rating": 0, "finished": "", "publisher": "HarperCollins", "binding": "mass", "finish": "matte", "spine": "#927c33", "band": "#df5723", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 204, "lean": -4.1, "depth": -2.7, "wear": 0.12, "mood": "tender", "intro": "Goodnight Moon, by Margaret Wise Brown. In the great green room there is a telephone, a red balloon, two little kittens and a quiet old lady whispering hush. As the light grows dimmer page by page, a little bunny says goodnight to every one of them, and to the moon outside the window.", "pages": 32}, {"id": "hp7", "title": "Harry Potter and the Deathly Hallows", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp7.jpg", "year": 2007, "blurb": "Harry, Ron and Hermione leave Hogwarts behind to hunt Voldemort's Horcruxes, leading to the final battle.", "rating": 0, "finished": "", "publisher": "Scholastic", "binding": "hardcover", "finish": "cloth", "spine": "#d29355", "band": "#fdb227", "ink": "#241f19", "face": "serif", "caps": false, "width": 41, "height": 253, "lean": -0.1, "depth": -4.2, "wear": 0.19, "mood": "epic", "intro": "Harry Potter and the Deathly Hallows, by J.K. Rowling. Harry will not be going back to Hogwarts. With Ron and Hermione, he sets out to find and destroy the hidden pieces of Voldemort's soul, while the wizarding world falls under the Dark Lord's shadow and an old legend about three magical objects begins to matter more than anyone expected.", "pages": 784}, {"id": "hp6", "title": "Harry Potter and the Half-Blood Prince", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp6.jpg", "year": 2005, "blurb": "Dumbledore shows Harry Voldemort's past through old memories, while a mysterious annotated potions book changes Harry's sixth year.", "rating": 0, "finished": "", "publisher": "", "binding": "hardcover", "finish": "cloth", "spine": "#59734f", "band": "#b5c64f", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 37, "height": 243, "lean": -0.3, "depth": 1.3, "wear": 0.33, "mood": "epic", "intro": "Harry Potter and the Half-Blood Prince, by J.K. Rowling. In his sixth year, Harry takes private lessons with Dumbledore, travelling through old memories to learn how Tom Riddle became Lord Voldemort. Meanwhile, a battered potions book once owned by the mysterious Half-Blood Prince makes Harry suddenly brilliant at the subject.", "pages": 672}, {"id": "wrinkle", "title": "A Wrinkle in Time", "author": "Madeleine L'Engle", "genres": ["Sci-Fi", "Fantasy"], "cover": "covers/wrinkle.jpg", "year": 1962, "blurb": "Meg Murry, her brother Charles Wallace and Calvin travel by tesseract across the universe to rescue her missing scientist father.", "rating": 0, "finished": "", "publisher": "Square Fish", "binding": "mass", "finish": "matte", "spine": "#36484f", "band": "#f08920", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 197, "lean": -2.0, "depth": 0.0, "wear": 0.26, "mood": "wonder", "intro": "A Wrinkle in Time, by Madeleine L'Engle. It was a dark and stormy night when three strange visitors arrived. Meg Murry's father, a scientist, has been missing for years. With her brilliant little brother Charles Wallace and their friend Calvin, Meg is carried across the universe by tesseract to find him, and to face a darkness spreading between the stars.", "pages": 218}, {"id": "caterpillar", "title": "The Very Hungry Caterpillar", "author": "Eric Carle", "genres": ["Fiction"], "cover": "covers/caterpillar.jpg", "year": 1969, "blurb": "A tiny caterpillar eats its way through a week of food, gets a stomachache, then wraps itself in a cocoon and emerges as a butterfly.", "rating": 0, "finished": "", "publisher": "Hamish Hamilton", "binding": "mass", "finish": "matte", "spine": "#fefefc", "band": "#e1192b", "ink": "#241f19", "face": "mono", "caps": true, "width": 16, "height": 197, "lean": -0.0, "depth": -2.8, "wear": 0.07, "mood": "whimsical", "intro": "The Very Hungry Caterpillar, by Eric Carle. In the light of the moon a little egg lay on a leaf. On Sunday morning, out popped a tiny and very hungry caterpillar. Day by day he eats his way through apples, pears, plums and strawberries, and then one very big Saturday feast, before something wonderful happens.", "pages": 26}, {"id": "hp4", "title": "Harry Potter and the Goblet of Fire", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp4.jpg", "year": 2000, "blurb": "Harry is mysteriously entered into the dangerous Triwizard Tournament, and the year ends with Voldemort's return.", "rating": 0, "finished": "", "publisher": "", "binding": "hardcover", "finish": "cloth", "spine": "#756e4d", "band": "#eca548", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 43, "height": 250, "lean": -0.2, "depth": -1.6, "wear": 0.35, "mood": "epic", "intro": "Harry Potter and the Goblet of Fire, by J.K. Rowling. Hogwarts is hosting the Triwizard Tournament, a dangerous contest between three schools of magic, and only students of age may enter. Then the Goblet of Fire chooses a fourth champion who never put his name in: Harry Potter.", "pages": 752}, {"id": "james-peach", "title": "James and the Giant Peach", "author": "Roald Dahl", "genres": ["Fantasy"], "cover": "covers/james-peach.jpg", "year": 1961, "blurb": "An unhappy orphan escapes his cruel aunts inside a giant peach, sailing across the ocean with a crew of oversized insects.", "rating": 0, "finished": "", "publisher": "Knopf", "binding": "mass", "finish": "gloss", "spine": "#c96842", "band": "#eda423", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 197, "lean": -3.0, "depth": 6.8, "wear": 0.27, "mood": "wonder", "intro": "James and the Giant Peach, by Roald Dahl. After losing his parents, James Henry Trotter lives with his two horrible aunts, Sponge and Spiker. Then a strange old man gives him a bag of magic, a peach on the dead tree begins to grow and grow, and inside it James finds a crew of giant insects ready for an adventure.", "pages": 176}, {"id": "cat-in-hat", "title": "The Cat in the Hat", "author": "Dr. Seuss", "genres": ["Fiction"], "cover": "covers/cat-in-hat.jpg", "year": 1957, "blurb": "On a rainy day, a tall cat in a striped hat turns two bored children's house upside down while their mother is out.", "rating": 0, "finished": "", "publisher": "Random House", "binding": "mass", "finish": "matte", "spine": "#0b7e96", "band": "#c73520", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 200, "lean": -1.2, "depth": 2.7, "wear": 0.35, "mood": "whimsical", "intro": "The Cat in the Hat, by Dr. Seuss. The sun did not shine. It was too wet to play. So two children sit in the house on a cold, cold, wet day, until a tall cat in a red and white striped hat walks in, ready for fun, while the family fish protests from his bowl.", "pages": 61}, {"id": "secret-garden", "title": "The Secret Garden", "author": "Frances Hodgson Burnett", "genres": ["Fiction"], "cover": "covers/secret-garden.jpg", "year": 1911, "blurb": "Sent to her uncle's lonely Yorkshire manor, sour Mary Lennox finds a locked garden and brings it back to life, along with herself and her cousin Colin.", "rating": 0, "finished": "", "publisher": "Crown", "binding": "paperback", "finish": "matte", "spine": "#1a2b18", "band": "#d8b258", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 17, "height": 215, "lean": -4.2, "depth": 1.6, "wear": 0.28, "mood": "pastoral", "audio": "secret-garden", "pages": 331}, {"id": "hp2", "title": "Harry Potter and the Chamber of Secrets", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp2.jpg", "year": 1998, "blurb": "Students are found turned to stone at Hogwarts, and Harry, hearing voices in the walls, goes looking for the legendary Chamber of Secrets.", "rating": 0, "finished": "", "publisher": "Audible", "binding": "mass", "finish": "matte", "spine": "#b9946c", "band": "#fa9814", "ink": "#241f19", "face": "serif", "caps": true, "width": 16, "height": 205, "lean": -0.8, "depth": -1.2, "wear": 0.12, "mood": "epic", "intro": "Harry Potter and the Chamber of Secrets, by J.K. Rowling. A house-elf named Dobby warns Harry not to return to Hogwarts. Harry goes anyway, and soon students are being found frozen like stone, words written in red appear on a wall, and Harry begins to hear a voice no one else can hear.", "pages": 10}, {"id": "green-eggs", "title": "Green Eggs and Ham", "author": "Dr. Seuss", "genres": ["Fiction"], "cover": "covers/green-eggs.jpg", "year": 1960, "blurb": "Sam-I-Am will not stop offering a grumpy companion green eggs and ham, in a box, with a fox, on a train, until he finally tries them.", "rating": 0, "finished": "", "publisher": "Random House", "binding": "mass", "finish": "gloss", "spine": "#fc4619", "band": "#fe450f", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 200, "lean": -1.2, "depth": -0.6, "wear": 0.34, "mood": "whimsical", "intro": "Green Eggs and Ham, by Dr. Seuss. Sam-I-am has a plate of green eggs and ham, and he will not give up. Would you eat them here or there? In a house, with a mouse, in a box, with a fox? His grumpy friend says no, again and again, in a rhyme that keeps on growing.", "pages": 64}, {"id": "matilda", "title": "Matilda", "author": "Roald Dahl", "genres": ["Fiction", "Fantasy"], "cover": "covers/matilda.jpg", "year": 1988, "blurb": "A brilliant girl with neglectful parents and a monstrous headmistress finds a kind teacher and powers of her own.", "rating": 0, "finished": "", "publisher": "Heinemann", "binding": "mass", "finish": "gloss", "spine": "#7e777d", "band": "#bb3025", "ink": "#faf7f0", "face": "sans", "caps": true, "width": 16, "height": 199, "lean": -0.7, "depth": 1.0, "wear": 0.25, "mood": "whimsical", "intro": "Matilda, by Roald Dahl. Matilda Wormwood is a brilliant girl who taught herself to read at three, but her parents think she is a nuisance. At school she meets the kind Miss Honey, and the monstrous headmistress Miss Trunchbull, and discovers she can do something quite extraordinary.", "pages": 240}]</script>
+<script id="want-data" type="application/json">[{"id": "magicians-nephew", "title": "The Magician's Nephew", "author": "C.S. Lewis", "genres": ["Fantasy"], "cover": "covers/magicians-nephew.jpg", "year": 1955, "blurb": "Digory and Polly are tricked by Digory's magician uncle into other worlds, and witness the very creation of Narnia.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#2f3b2a", "band": "#eebf18", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 203, "lean": -0.7, "depth": -1.2, "wear": 0.03, "shelf": "want", "mood": "wonder", "intro": "The Magician's Nephew, by C.S. Lewis. In London long ago, Digory and Polly explore the attic between their houses and stumble into the study of Digory's Uncle Andrew, a magician with a set of magic rings. The rings carry them into other worlds, to a dying city, a dangerous queen, and the very beginning of Narnia.", "pages": 221}, {"id": "alice-looking-glass", "title": "Alice's Adventures in Wonderland & Through the Looking-Glass", "author": "Lewis Carroll", "genres": ["Fantasy"], "cover": "covers/alice-looking-glass.jpg", "year": 1871, "blurb": "Both of Alice's adventures in one volume: down the rabbit hole into Wonderland, then through the mirror into a world laid out like a chessboard.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#aabfb6", "band": "#47b0e6", "ink": "#241f19", "face": "mono", "caps": true, "width": 16, "height": 204, "lean": -0.3, "depth": -6.8, "wear": 0.05, "shelf": "want", "mood": "whimsical", "audio": "alice", "pages": 239}, {"id": "wizard-of-oz", "title": "The Wonderful Wizard of Oz", "author": "L. Frank Baum", "genres": ["Fantasy"], "cover": "covers/wizard-of-oz.jpg", "year": 1900, "blurb": "A cyclone carries Dorothy to Oz, where she follows the yellow brick road with the Scarecrow, Tin Woodman and Cowardly Lion to find the Wizard.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#a9a24c", "band": "#e1b72d", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 202, "lean": -3.2, "depth": 2.8, "wear": 0.17, "shelf": "want", "mood": "wonder", "audio": "wizard-of-oz", "pages": 154}, {"id": "vile-village", "title": "The Vile Village", "author": "Lemony Snicket", "genres": ["Fiction", "Mystery & Thriller"], "cover": "covers/vile-village.jpg", "year": 2001, "blurb": "The Baudelaires are adopted by an entire town of crows and rules, while Count Olaf closes in once more.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "matte", "spine": "#555d4e", "band": "#e1b67a", "ink": "#faf7f0", "face": "mono", "caps": true, "width": 17, "height": 229, "lean": -1.1, "depth": -5.7, "wear": 0.3, "shelf": "want", "mood": "eerie", "intro": "The Vile Village, by Lemony Snicket. Under a new program, the Baudelaire orphans are raised by an entire town, a village overrun by crows and governed by a long list of ridiculous rules. They hope to find their friends the Quagmire triplets there, but Count Olaf is never far behind.", "pages": 272}, {"id": "beezus-ramona", "title": "Beezus and Ramona", "author": "Beverly Cleary", "genres": ["Fiction"], "cover": "covers/beezus-ramona.jpg", "year": 1955, "blurb": "Nine-year-old Beezus tries to love her impossible little sister Ramona, who bites apples, drags toys on strings and ruins birthday cakes.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#cb3c40", "band": "#f6ba30", "ink": "#faf7f0", "face": "sans", "caps": true, "width": 16, "height": 200, "lean": -0.2, "depth": 2.2, "wear": 0.03, "shelf": "want", "mood": "whimsical", "intro": "Beezus and Ramona, by Beverly Cleary. Nine-year-old Beatrice, called Beezus, knows that four-year-old Ramona is impossible. Ramona bites into every apple in the bowl, drags a pull-toy everywhere, and turns a library book into a disaster. Beezus wonders whether she is supposed to love her little sister all the time.", "pages": 160}, {"id": "boxcar-children", "title": "The Boxcar Children", "author": "Gertrude Chandler Warner", "genres": ["Fiction", "Mystery & Thriller"], "cover": "covers/boxcar-children.jpg", "year": 1924, "blurb": "Four orphaned siblings run away and make a home in an abandoned boxcar in the woods.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#dba563", "band": "#ef1d11", "ink": "#241f19", "face": "serif", "caps": false, "width": 16, "height": 203, "lean": -0.4, "depth": 3.1, "wear": 0.18, "shelf": "want", "mood": "pastoral", "intro": "The Boxcar Children, by Gertrude Chandler Warner. Henry, Jessie, Violet and little Benny are orphans who would rather run away than live with a grandfather they have never met. In the woods they find an old red boxcar, and with clever hands and a lot of courage, they make it their home.", "pages": 176}, {"id": "austere-academy", "title": "The Austere Academy", "author": "Lemony Snicket", "genres": ["Fiction", "Mystery & Thriller"], "cover": "covers/austere-academy.jpg", "year": 2000, "blurb": "Sent to a grim boarding school, the Baudelaires befriend the Quagmire triplets as Count Olaf appears in disguise as a gym teacher.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#1a1a1a", "band": "#c26f38", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 202, "lean": -2.3, "depth": -1.5, "wear": 0.13, "shelf": "want", "mood": "eerie", "intro": "The Austere Academy, by Lemony Snicket. The Baudelaire orphans are sent to Prufrock Preparatory School, where they must live in a shack full of crabs and fungus. They make true friends in the Quagmire triplets, but a new gym teacher with a turban seems strangely familiar.", "pages": 221}, {"id": "rainbow-fish", "title": "The Rainbow Fish", "author": "Marcus Pfister", "genres": ["Fiction"], "cover": "covers/rainbow-fish.jpg", "year": 1992, "blurb": "The most beautiful fish in the ocean learns that sharing his shimmering scales makes him happier than keeping them.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#3b77a8", "band": "#0981c1", "ink": "#faf7f0", "face": "mono", "caps": true, "width": 16, "height": 203, "lean": -4.8, "depth": -5.7, "wear": 0.28, "shelf": "want", "mood": "tender", "intro": "The Rainbow Fish, by Marcus Pfister. Deep in the blue sea lived the most beautiful fish of all, with scales of every colour that glittered and shimmered. He would not share a single scale with anyone, and so he swam alone, until a wise octopus offered some advice.", "pages": 32}, {"id": "little-women", "title": "Little Women", "author": "Louisa May Alcott", "genres": ["Fiction"], "cover": "covers/little-women.jpg", "year": 1868, "blurb": "The four March sisters, Meg, Jo, Beth and Amy, grow up in Civil War-era Massachusetts while their father is away at war.", "rating": 0, "finished": "", "publisher": "", "binding": "hardcover", "finish": "cloth", "spine": "#a38f77", "band": "#c5943b", "ink": "#241f19", "face": "mono", "caps": true, "width": 28, "height": 250, "lean": -0.0, "depth": -6.9, "wear": 0.05, "shelf": "want", "mood": "pastoral", "audio": "little-women", "pages": 449}, {"id": "winn-dixie", "title": "Because of Winn-Dixie", "author": "Kate DiCamillo", "genres": ["Fiction"], "cover": "covers/winn-dixie.jpg", "year": 2000, "blurb": "A lonely girl in a small Florida town adopts a stray dog from the supermarket, and he helps her make friends and learn about her mother.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#98692b", "band": "#f7941c", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 209, "lean": -0.1, "depth": -4.6, "wear": 0.14, "shelf": "want", "mood": "tender", "intro": "Because of Winn-Dixie, by Kate DiCamillo. The summer India Opal Buloni moves to Naomi, Florida, she goes to the grocery store for some macaroni and comes home with a big, ugly, smiling dog. Because of Winn-Dixie, she starts to make friends, and finally asks her father about her mother.", "pages": 182}, {"id": "curious-george", "title": "Curious George", "author": "H.A. Rey", "genres": ["Fiction"], "cover": "covers/curious-george.jpg", "year": 1941, "blurb": "A little monkey is brought from Africa by the man with the yellow hat, and his curiosity lands him in one adventure after another.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#f8ec04", "band": "#f5c10e", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 198, "lean": -2.2, "depth": 2.1, "wear": 0.12, "shelf": "want", "mood": "whimsical", "intro": "Curious George, by H.A. Rey. This is George. He lived in Africa, and he was very happy, but he had one fault: he was too curious. When the man with the yellow hat brings him to the big city, George's curiosity leads him to the telephone, the fire station and a bunch of balloons.", "pages": 48}, {"id": "ella-enchanted", "title": "Ella Enchanted", "author": "Gail Carson Levine", "genres": ["Fantasy", "Romance"], "cover": "covers/ella-enchanted.jpg", "year": 1997, "blurb": "Cursed at birth to obey every command, Ella sets out to break the spell in this retelling of Cinderella.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "matte", "spine": "#494466", "band": "#ee8826", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 227, "lean": -1.1, "depth": -6.6, "wear": 0.13, "shelf": "want", "mood": "wonder", "intro": "Ella Enchanted, by Gail Carson Levine. At her birth, a foolish fairy gave Ella of Frell a gift: obedience. Whatever anyone tells her to do, she must do it. After her mother dies and a cruel new family arrives, Ella sets out to find the fairy and break the curse, meeting ogres, giants and a prince along the way.", "pages": 270}, {"id": "tuck-everlasting", "title": "Tuck Everlasting", "author": "Natalie Babbitt", "genres": ["Fantasy"], "cover": "covers/tuck-everlasting.jpg", "year": 1975, "blurb": "Winnie Foster discovers a family who drank from a spring that made them immortal, and must decide whether she wants to live forever.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#f2cd2a", "band": "#fbb91b", "ink": "#241f19", "face": "mono", "caps": false, "width": 16, "height": 208, "lean": -1.9, "depth": -4.8, "wear": 0.13, "shelf": "want", "mood": "tender", "intro": "Tuck Everlasting, by Natalie Babbitt. In the first week of August, ten-year-old Winnie Foster wanders into the woods by her house and finds a boy drinking from a hidden spring. The Tuck family has a secret about that water, and Winnie must decide whether living forever would be a gift or a curse.", "pages": 148}, {"id": "miserable-mill", "title": "The Miserable Mill", "author": "Lemony Snicket", "genres": ["Fiction", "Mystery & Thriller"], "cover": "covers/miserable-mill.jpg", "year": 2000, "blurb": "The Baudelaires are put to work in a lumber mill where something sinister is going on with the eye doctor next door.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#7c6995", "band": "#dd8d55", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 209, "lean": -0.0, "depth": -3.9, "wear": 0.02, "shelf": "want", "mood": "eerie", "intro": "The Miserable Mill, by Lemony Snicket. The Baudelaire orphans are sent to work at the Lucky Smells Lumbermill, where workers are paid in coupons and lunch is a stick of gum. When Klaus breaks his glasses and visits the local eye doctor, things become even stranger.", "pages": 194}, {"id": "mary-poppins", "title": "Mary Poppins", "author": "P.L. Travers", "genres": ["Fantasy"], "cover": "covers/mary-poppins.jpg", "year": 1934, "blurb": "A stern, magical nanny blows in on the east wind to look after the Banks children of Cherry Tree Lane.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#bc514c", "band": "#ee6e73", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 207, "lean": -0.3, "depth": 6.1, "wear": 0.03, "shelf": "want", "mood": "whimsical", "intro": "Mary Poppins, by P.L. Travers. When the east wind blows, a new nanny arrives at Number Seventeen Cherry Tree Lane, carried by her umbrella and carrying a carpet bag that holds far more than it should. Jane and Michael Banks soon find that with Mary Poppins, an ordinary day can turn into tea on the ceiling.", "pages": 209}, {"id": "glass-elevator", "title": "Charlie and the Great Glass Elevator", "author": "Roald Dahl", "genres": ["Fantasy", "Sci-Fi"], "cover": "covers/glass-elevator.jpg", "year": 1972, "blurb": "Charlie, his family and Willy Wonka are launched into orbit in the great glass elevator and meet the Vermicious Knids.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#1d5fac", "band": "#0058b0", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 202, "lean": -1.8, "depth": -1.5, "wear": 0.09, "shelf": "want", "mood": "wonder", "intro": "Charlie and the Great Glass Elevator, by Roald Dahl. Charlie, his whole family and Willy Wonka are rocketing upward in the great glass elevator, so high that they end up in orbit beside a brand-new space hotel, where they meet the shape-shifting Vermicious Knids.", "pages": 159}, {"id": "heidi", "title": "Heidi", "author": "Johanna Spyri", "genres": ["Fiction"], "cover": "covers/heidi.jpg", "year": 1880, "blurb": "An orphaned girl is sent to live with her gruff grandfather in the Swiss Alps, and is later taken to the city.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "matte", "spine": "#606757", "band": "#d8c05b", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 18, "height": 230, "lean": -0.0, "depth": -3.7, "wear": 0.13, "shelf": "want", "mood": "pastoral", "audio": "heidi", "pages": 352}, {"id": "red-fern", "title": "Where the Red Fern Grows", "author": "Wilson Rawls", "genres": ["Fiction"], "cover": "covers/red-fern.jpg", "year": 1961, "blurb": "In the Ozarks, a boy saves for two years to buy a pair of redbone coonhounds, and the three become an unbeatable hunting team.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "matte", "spine": "#0c0a04", "band": "#e56c05", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 18, "height": 222, "lean": -2.0, "depth": 2.6, "wear": 0.14, "shelf": "want", "mood": "tender", "intro": "Where the Red Fern Grows, by Wilson Rawls. In the Ozark Mountains, young Billy Colman wants a pair of coonhound pups more than anything. He saves every penny for two years to buy Old Dan and Little Ann, and the three of them become the finest hunting team in the valley.", "pages": 272}, {"id": "mouse-cookie", "title": "If You Give a Mouse a Cookie", "author": "Laura Joffe Numeroff", "genres": ["Fiction"], "cover": "covers/mouse-cookie.jpg", "year": 1985, "blurb": "Give a mouse a cookie and he'll want a glass of milk, which leads to a straw, a napkin, and so on.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#cbe4b5", "band": "#64c320", "ink": "#241f19", "face": "mono", "caps": false, "width": 16, "height": 209, "lean": -3.5, "depth": 4.2, "wear": 0.13, "shelf": "want", "mood": "whimsical", "intro": "If You Give a Mouse a Cookie, by Laura Numeroff. If you give a mouse a cookie, he's going to ask for a glass of milk. Then he'll want a straw, and a napkin, and a mirror to check for a milk mustache, and before long one small kindness has turned into a very busy afternoon.", "pages": 40}, {"id": "silver-chair", "title": "The Silver Chair", "author": "C.S. Lewis", "genres": ["Fantasy"], "cover": "covers/silver-chair.jpg", "year": 1953, "blurb": "Eustace and Jill are sent by Aslan to find Prince Rilian, missing heir to the throne of Narnia.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#6b482f", "band": "#e39d52", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 208, "lean": -3.4, "depth": -6.8, "wear": 0.02, "shelf": "want", "mood": "wonder", "intro": "The Silver Chair, by C.S. Lewis. Eustace Scrubb and Jill Pole escape bullies at school and are called into Narnia by Aslan. Their task: find the lost Prince Rilian, missing for ten years. With the gloomy Marsh-wiggle Puddleglum, they travel north to the lands of giants and deep below the earth.", "pages": 243}, {"id": "pippi", "title": "Pippi Longstocking", "author": "Astrid Lindgren", "genres": ["Fiction", "Fantasy"], "cover": "covers/pippi.jpg", "year": 1945, "blurb": "The strongest girl in the world lives alone with a horse and a monkey in Villa Villekulla, and makes her own rules.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#a7bc9f", "band": "#d33023", "ink": "#241f19", "face": "serif", "caps": true, "width": 16, "height": 208, "lean": -3.9, "depth": -0.0, "wear": 0.31, "shelf": "want", "mood": "whimsical", "intro": "Pippi Longstocking, by Astrid Lindgren. At the edge of a little Swedish town stands Villa Villekulla, where Pippi lives with a horse and a monkey and no grown-ups at all. She is the strongest girl in the world, she sleeps with her feet on the pillow, and her neighbours Tommy and Annika have never had so much fun.", "pages": 160}, {"id": "giver", "title": "The Giver", "author": "Lois Lowry", "genres": ["Sci-Fi"], "cover": "covers/giver.jpg", "year": 1993, "blurb": "In a community without pain or choice, twelve-year-old Jonas is chosen to receive the memories of the past.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#6c543f", "band": "#d87d2c", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 16, "height": 197, "lean": -0.3, "depth": 6.6, "wear": 0.15, "shelf": "want", "mood": "eerie", "intro": "The Giver, by Lois Lowry. Jonas lives in a community where everything is orderly, safe and the same. There is no pain, and no colour, and no choice. At the Ceremony of Twelve, he is selected for a job unlike any other, and begins to receive memories of the world as it once was.", "pages": 208}, {"id": "madeline", "title": "Madeline", "author": "Ludwig Bemelmans", "genres": ["Fiction"], "cover": "covers/madeline.jpg", "year": 1939, "blurb": "In an old house in Paris, the smallest of twelve little girls has her appendix out, and the others all want a scar too.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#5c6f60", "band": "#e5bb32", "ink": "#faf7f0", "face": "mono", "caps": true, "width": 16, "height": 210, "lean": -2.9, "depth": -3.6, "wear": 0.18, "shelf": "want", "mood": "whimsical", "intro": "Madeline, by Ludwig Bemelmans. In an old house in Paris that was covered with vines lived twelve little girls in two straight lines. The smallest one was Madeline. She was not afraid of mice, or of the tiger at the zoo, but one night Miss Clavel turned on the light and said, something is not right.", "pages": 44}, {"id": "last-battle", "title": "The Last Battle", "author": "C.S. Lewis", "genres": ["Fantasy"], "cover": "covers/last-battle.jpg", "year": 1956, "blurb": "A false Aslan is set up in Narnia, leading to the final battle and the end of the Narnian world.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "gloss", "spine": "#76533c", "band": "#e0c316", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 17, "height": 215, "lean": -0.0, "depth": 5.4, "wear": 0.24, "shelf": "want", "mood": "epic", "intro": "The Last Battle, by C.S. Lewis. In the last days of Narnia, a clever ape dresses a donkey in a lion's skin and tells the Narnians it is Aslan. King Tirian and his friends from our world must stand against the deception, in the final chapter of the Chronicles of Narnia.", "pages": 288}, {"id": "little-house", "title": "Little House on the Prairie", "author": "Laura Ingalls Wilder", "genres": ["Fiction"], "cover": "covers/little-house.jpg", "year": 1935, "blurb": "Laura's family leaves the Big Woods in a covered wagon and builds a new home on the Kansas prairie.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "matte", "spine": "#e78e67", "band": "#f24b36", "ink": "#241f19", "face": "serif", "caps": false, "width": 16, "height": 215, "lean": -4.3, "depth": 5.9, "wear": 0.01, "shelf": "want", "mood": "pastoral", "intro": "Little House on the Prairie, by Laura Ingalls Wilder. Pa, Ma, Mary, Laura and baby Carrie leave the Big Woods of Wisconsin in a covered wagon and travel west to Kansas, where Pa builds a log house on the open prairie and the family make a new life among wolves, fevers, storms and wide skies.", "pages": 335}, {"id": "little-princess", "title": "A Little Princess", "author": "Frances Hodgson Burnett", "genres": ["Fiction"], "cover": "covers/little-princess.jpg", "year": 1905, "blurb": "Pampered Sara Crewe is left penniless at a strict London boarding school, and stays a princess in spirit.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#766c69", "band": "#ab7147", "ink": "#faf7f0", "face": "serif", "caps": true, "width": 16, "height": 203, "lean": -4.9, "depth": 0.9, "wear": 0.09, "shelf": "want", "mood": "tender", "audio": "little-princess", "pages": 242}, {"id": "alice", "title": "Alice's Adventures in Wonderland", "author": "Lewis Carroll", "genres": ["Fantasy"], "cover": "covers/alice.jpg", "year": 1865, "blurb": "Alice falls down a rabbit hole into a world of mad tea parties, a grinning cat and a furious Queen of Hearts.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "gloss", "spine": "#ddb69a", "band": "#f1203d", "ink": "#241f19", "face": "mono", "caps": true, "width": 16, "height": 227, "lean": -0.1, "depth": 1.2, "wear": 0.33, "shelf": "want", "mood": "whimsical", "audio": "alice", "pages": 320}, {"id": "holes", "title": "Holes", "author": "Louis Sachar", "genres": ["Fiction", "Mystery & Thriller"], "cover": "covers/holes.jpg", "year": 1998, "blurb": "Stanley Yelnats is sent to a camp where boys dig holes all day, and uncovers a family curse and buried treasure.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#907875", "band": "#ff2000", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 206, "lean": -1.3, "depth": 1.1, "wear": 0.15, "shelf": "want", "mood": "eerie", "intro": "Holes, by Louis Sachar. Stanley Yelnats is sent to Camp Green Lake for a crime he didn't commit. There is no lake. Every day, every boy must dig a hole five feet wide and five feet deep in the dry earth. The Warden says it builds character, but she seems to be looking for something.", "pages": 233}, {"id": "light-attic", "title": "A Light in the Attic", "author": "Shel Silverstein", "genres": ["Fiction"], "cover": "covers/light-attic.jpg", "year": 1981, "blurb": "A collection of funny, odd and touching poems and drawings by Shel Silverstein.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#fefefe", "band": "#9d9d9d", "ink": "#241f19", "face": "serif", "caps": true, "width": 16, "height": 197, "lean": -0.0, "depth": 1.9, "wear": 0.27, "shelf": "want", "mood": "whimsical", "intro": "A Light in the Attic, by Shel Silverstein. A collection of funny, strange and gently wise poems with Silverstein's own black-and-white drawings, about a boy who turns into a TV set, a dragon who comes for dinner, and the light that is always on in the attic.", "pages": 176}, {"id": "terabithia", "title": "Bridge to Terabithia", "author": "Katherine Paterson", "genres": ["Fiction"], "cover": "covers/terabithia.jpg", "year": 1977, "blurb": "Jess and Leslie create Terabithia, a secret kingdom in the woods where they rule as king and queen.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#1e5f83", "band": "#01a6dc", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 207, "lean": -0.0, "depth": -5.3, "wear": 0.22, "shelf": "want", "mood": "tender", "intro": "Bridge to Terabithia, by Katherine Paterson. Jess Aarons has practised all summer to be the fastest runner in fifth grade, and then the new girl, Leslie Burke, beats him. Soon they are inseparable, and across the creek, reached by a rope swing, they create Terabithia, a secret kingdom where they rule together.", "pages": 190}, {"id": "dawn-treader", "title": "The Voyage of the Dawn Treader", "author": "C.S. Lewis", "genres": ["Fantasy"], "cover": "covers/dawn-treader.jpg", "year": 1952, "blurb": "Lucy, Edmund and their cousin Eustace join King Caspian on a voyage to the edge of the world.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#d99266", "band": "#feb443", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 206, "lean": -0.2, "depth": 2.2, "wear": 0.13, "shelf": "want", "mood": "wonder", "intro": "The Voyage of the Dawn Treader, by C.S. Lewis. Lucy and Edmund, along with their unbearable cousin Eustace, are pulled through a painting of a ship into the Narnian sea. Aboard the Dawn Treader with King Caspian, they sail east to find seven lost lords, toward the very end of the world.", "pages": 248}, {"id": "lightning-thief", "title": "The Lightning Thief", "author": "Rick Riordan", "genres": ["Fantasy"], "cover": "covers/lightning-thief.jpg", "year": 2005, "blurb": "Percy Jackson learns he is the son of Poseidon and must find Zeus's stolen lightning bolt to prevent a war among the gods.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "gloss", "spine": "#0c1223", "band": "#c97e26", "ink": "#faf7f0", "face": "serif", "caps": true, "width": 26, "height": 228, "lean": -0.0, "depth": 2.5, "wear": 0.24, "shelf": "want", "mood": "epic", "intro": "The Lightning Thief, by Rick Riordan. Percy Jackson is twelve, has dyslexia and ADHD, and keeps getting expelled. Then his pre-algebra teacher turns into a monster. Percy learns he is the son of a Greek god, and that he has been accused of stealing Zeus's master lightning bolt, with ten days to find it.", "pages": 416}, {"id": "prince-caspian", "title": "Prince Caspian", "author": "C.S. Lewis", "genres": ["Fantasy"], "cover": "covers/prince-caspian.jpg", "year": 1951, "blurb": "The Pevensie children return to a Narnia ruled by invaders and help Prince Caspian reclaim his throne.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#1d1a18", "band": "#e1c016", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 209, "lean": -0.7, "depth": -4.1, "wear": 0.31, "shelf": "want", "mood": "epic", "intro": "Prince Caspian, by C.S. Lewis. A year after their first adventure, the four Pevensie children are pulled back into Narnia, where centuries have passed. The talking beasts are hiding, and the rightful heir, young Prince Caspian, needs their help to take back his kingdom from his usurping uncle.", "pages": 240}, {"id": "wind-willows", "title": "The Wind in the Willows", "author": "Kenneth Grahame", "genres": ["Fiction", "Fantasy"], "cover": "covers/wind-willows.jpg", "year": 1908, "blurb": "Mole, Ratty, Badger and the reckless Mr. Toad share adventures along the riverbank.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#a7a88c", "band": "#d6c01a", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 206, "lean": -1.4, "depth": -2.1, "wear": 0.17, "shelf": "want", "mood": "pastoral", "audio": "wind-willows", "pages": 197}, {"id": "phantom-tollbooth", "title": "The Phantom Tollbooth", "author": "Norton Juster", "genres": ["Fantasy"], "cover": "covers/phantom-tollbooth.jpg", "year": 1961, "blurb": "Bored Milo drives through a toy tollbooth into the Kingdoms of Wisdom, to rescue the princesses Rhyme and Reason.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#056a9b", "band": "#016ba4", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 205, "lean": -3.8, "depth": 1.6, "wear": 0.27, "shelf": "want", "mood": "whimsical", "intro": "The Phantom Tollbooth, by Norton Juster. Milo is bored with everything. Then a mysterious package appears in his room: a tollbooth. He drives his little toy car through it into the Lands Beyond, where words and numbers are at war, and sets off with a watchdog named Tock to rescue the princesses Rhyme and Reason.", "pages": 256}, {"id": "grinch", "title": "How the Grinch Stole Christmas!", "author": "Dr. Seuss", "genres": ["Fiction"], "cover": "covers/grinch.jpg", "year": 1957, "blurb": "The Grinch tries to steal Christmas from the Whos of Who-ville, and learns Christmas doesn't come from a store.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#d95a3e", "band": "#ef3413", "ink": "#faf7f0", "face": "sans", "caps": true, "width": 16, "height": 205, "lean": -0.5, "depth": 3.2, "wear": 0.2, "shelf": "want", "mood": "whimsical", "intro": "How the Grinch Stole Christmas!, by Dr. Seuss. Every Who down in Who-ville liked Christmas a lot, but the Grinch, who lived just north of Who-ville, did not. His heart was two sizes too small. So one Christmas Eve, he made a plan to take every present, every tree and every roast beast.", "pages": 64}, {"id": "bfg", "title": "The BFG", "author": "Roald Dahl", "genres": ["Fantasy"], "cover": "covers/bfg.jpg", "year": 1982, "blurb": "Orphan Sophie is snatched by a Big Friendly Giant who catches dreams, and together they stop the child-eating giants.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#3e5fae", "band": "#f99442", "ink": "#faf7f0", "face": "serif", "caps": false, "width": 16, "height": 200, "lean": -1.5, "depth": -1.6, "wear": 0.34, "shelf": "want", "mood": "wonder", "intro": "The BFG, by Roald Dahl. In the witching hour, Sophie sees a giant blowing something into bedroom windows, and he sees her. He snatches her away to Giant Country, but luckily he is the Big Friendly Giant, who catches dreams and refuses to eat children, unlike his nine enormous neighbours.", "pages": 199}, {"id": "hp5", "title": "Harry Potter and the Order of the Phoenix", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp5.jpg", "year": 2003, "blurb": "No one believes Voldemort has returned, so Harry and his friends form Dumbledore's Army while Umbridge takes over Hogwarts.", "rating": 0, "finished": "", "publisher": "", "binding": "hardcover", "finish": "cloth", "spine": "#1e73a0", "band": "#0b97cc", "ink": "#faf7f0", "face": "sans", "caps": true, "width": 48, "height": 251, "lean": -0.2, "depth": -0.9, "wear": 0.05, "shelf": "want", "mood": "epic", "intro": "Harry Potter and the Order of the Phoenix, by J.K. Rowling. Voldemort has returned, but the Ministry of Magic refuses to believe it, and the newspapers call Harry a liar. At Hogwarts a new teacher, Dolores Umbridge, tightens her grip on the school, so Harry and his friends begin to teach themselves to fight.", "pages": 896}, {"id": "sidewalk-ends", "title": "Where the Sidewalk Ends", "author": "Shel Silverstein", "genres": ["Fiction"], "cover": "covers/sidewalk-ends.jpg", "year": 1974, "blurb": "A collection of playful poems and drawings, from Sarah Cynthia Sylvia Stout to the land where the sidewalk ends.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#f8f8f8", "band": "#9d9d9d", "ink": "#241f19", "face": "serif", "caps": false, "width": 16, "height": 197, "lean": -3.3, "depth": -1.0, "wear": 0.28, "shelf": "want", "mood": "whimsical", "intro": "Where the Sidewalk Ends, by Shel Silverstein. There is a place where the sidewalk ends and before the street begins. These poems and drawings lead you there, past Sarah Cynthia Sylvia Stout who would not take the garbage out, a boa constrictor, and Hector the Collector of odd and wonderful things.", "pages": 176}, {"id": "hp3", "title": "Harry Potter and the Prisoner of Azkaban", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp3.jpg", "year": 1999, "blurb": "An escaped prisoner is said to be after Harry, and Dementors guard Hogwarts in his third year.", "rating": 0, "finished": "", "publisher": "", "binding": "hardcover", "finish": "cloth", "spine": "#856b79", "band": "#f68968", "ink": "#faf7f0", "face": "sans", "caps": false, "width": 28, "height": 238, "lean": -0.6, "depth": 0.8, "wear": 0.23, "shelf": "want", "mood": "eerie", "intro": "Harry Potter and the Prisoner of Azkaban, by J.K. Rowling. Sirius Black has escaped from the wizard prison of Azkaban, and everyone says he is coming for Harry. Dementors guard the gates of Hogwarts, a strange black dog keeps appearing, and Harry's third year is full of secrets about his parents' past.", "pages": 547}, {"id": "chocolate-factory", "title": "Charlie and the Chocolate Factory", "author": "Roald Dahl", "genres": ["Fantasy"], "cover": "covers/chocolate-factory.jpg", "year": 1964, "blurb": "Charlie Bucket finds a golden ticket and tours Willy Wonka's wondrous chocolate factory with four badly behaved children.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#ce9048", "band": "#fbbf11", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 206, "lean": -0.1, "depth": 2.6, "wear": 0.17, "shelf": "want", "mood": "whimsical", "intro": "Charlie and the Chocolate Factory, by Roald Dahl. Charlie Bucket lives with his very poor family in a tiny house, near the most wonderful chocolate factory in the world. When Willy Wonka hides five golden tickets in his chocolate bars, Charlie dreams of finding one and stepping inside.", "pages": 176}, {"id": "little-prince", "title": "The Little Prince", "author": "Antoine de Saint-Exupéry", "genres": ["Fiction", "Fantasy"], "cover": "covers/little-prince.jpg", "year": 1943, "blurb": "A pilot stranded in the desert meets a small prince from another planet, who tells him about his rose and his travels.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#0e5690", "band": "#e7bc3b", "ink": "#faf7f0", "face": "mono", "caps": false, "width": 16, "height": 209, "lean": -0.0, "depth": -0.4, "wear": 0.05, "shelf": "want", "mood": "tender", "intro": "The Little Prince, by Antoine de Saint-Exupéry. A pilot crashes in the Sahara Desert and is woken by a small voice asking him to draw a sheep. It is the little prince, who has travelled from a tiny planet where he left behind a single proud rose, and who has many questions about grown-ups.", "pages": 96}, {"id": "giving-tree", "title": "The Giving Tree", "author": "Shel Silverstein", "genres": ["Fiction"], "cover": "covers/giving-tree.jpg", "year": 1964, "blurb": "A tree gives everything she has to the boy she loves, from apples to branches to trunk, across his whole life.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#90c484", "band": "#ef2248", "ink": "#241f19", "face": "mono", "caps": false, "width": 16, "height": 209, "lean": -0.8, "depth": -5.8, "wear": 0.31, "shelf": "want", "mood": "tender", "intro": "The Giving Tree, by Shel Silverstein. Once there was a tree, and she loved a little boy. Every day he came to gather her leaves, climb her trunk and eat her apples, and the tree was happy. But the boy grew older, and he began to want more.", "pages": 64}, {"id": "lion-witch", "title": "The Lion, the Witch and the Wardrobe", "author": "C.S. Lewis", "genres": ["Fantasy"], "cover": "covers/lion-witch.jpg", "year": 1950, "blurb": "Four siblings step through a wardrobe into Narnia, frozen in eternal winter by the White Witch, and help Aslan set it free.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "matte", "spine": "#596a61", "band": "#fbb843", "ink": "#faf7f0", "face": "serif", "caps": true, "width": 16, "height": 197, "lean": -1.0, "depth": -4.7, "wear": 0.25, "shelf": "want", "mood": "wonder", "intro": "The Lion, the Witch and the Wardrobe, by C.S. Lewis. Sent to the country during the war, Peter, Susan, Edmund and Lucy explore an old professor's house. Lucy steps into a wardrobe and out into a snowy wood, the land of Narnia, where the White Witch has made it always winter and never Christmas.", "pages": 180}, {"id": "wild-things", "title": "Where the Wild Things Are", "author": "Maurice Sendak", "genres": ["Fantasy"], "cover": "covers/wild-things.jpg", "year": 1963, "blurb": "Sent to bed without supper, Max sails away to where the wild things are, and becomes their king.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#abbebc", "band": "#d8a739", "ink": "#241f19", "face": "sans", "caps": false, "width": 16, "height": 208, "lean": -2.3, "depth": -1.2, "wear": 0.28, "shelf": "want", "mood": "wonder", "intro": "Where the Wild Things Are, by Maurice Sendak. The night Max wore his wolf suit and made mischief of one kind and another, he was sent to bed without eating anything. That very night a forest grew in his room, and an ocean tumbled by with a private boat for Max.", "pages": 38}, {"id": "hp1", "title": "Harry Potter and the Philosopher's Stone", "author": "J.K. Rowling", "genres": ["Fantasy"], "cover": "covers/hp1.jpg", "year": 1997, "blurb": "On his eleventh birthday, Harry Potter learns he is a wizard and goes to Hogwarts School of Witchcraft and Wizardry.", "rating": 0, "finished": "", "publisher": "", "binding": "paperback", "finish": "gloss", "spine": "#3b040c", "band": "#fb8828", "ink": "#faf7f0", "face": "sans", "caps": true, "width": 18, "height": 226, "lean": -0.0, "depth": -1.9, "wear": 0.12, "shelf": "want", "mood": "wonder", "intro": "Harry Potter and the Philosopher's Stone, by J.K. Rowling. Harry Potter has lived under the stairs at his aunt and uncle's house for as long as he can remember. On his eleventh birthday a giant named Hagrid arrives with astonishing news: Harry is a wizard, and a place is waiting for him at Hogwarts.", "pages": 333}, {"id": "charlottes-web", "title": "Charlotte's Web", "author": "E.B. White", "genres": ["Fiction"], "cover": "covers/charlottes-web.jpg", "year": 1952, "blurb": "A clever spider named Charlotte saves her friend Wilbur the pig by spinning words into her web.", "rating": 0, "finished": "", "publisher": "", "binding": "mass", "finish": "gloss", "spine": "#8dc766", "band": "#d74222", "ink": "#241f19", "face": "mono", "caps": true, "width": 16, "height": 199, "lean": -1.3, "depth": 0.8, "wear": 0.18, "shelf": "want", "mood": "pastoral", "intro": "Charlotte's Web, by E.B. White. Where's Papa going with that axe? asks Fern, and so she saves a runt piglet named Wilbur. Sent to live in her uncle's barn, Wilbur is lonely, until he meets Charlotte, a clever grey spider in the doorway, who makes him a promise.", "pages": 184}]</script>
+<script>
+{
+const STANDALONE = !(window.claude && window.claude.use);
+if (STANDALONE) document.documentElement.classList.add('standalone');
+const BOOKS = JSON.parse(document.getElementById('books-data').textContent);
+const COVER_W = 178;
+const FACE = {serif:'f-display', sans:'f-sans', mono:'f-mono'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hexOk = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
+const num = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+const BIND = {hardcover:'Hardcover', paperback:'Paperback', mass:'Mass market'};
+
+/* ---------- Typed title ---------- */
+const FULL = 'Welcome to my library';
+let ti = 0;
+const typedEl = $('#typed-text');
+const typeTick = () => { typedEl.textContent = FULL.slice(0, ++ti); if (ti < FULL.length) setTimeout(typeTick, 95); else $('#typed').classList.add('done'); };
+setTimeout(typeTick, 450);
+
+/* ---------- Normalise a book (shared + untrusted data) ---------- */
+function norm(b) {
+  const binding = ['hardcover','paperback','mass'].includes(b.binding) ? b.binding : 'paperback';
+  return {
+    ...b,
+    title: String(b.title || 'Untitled').slice(0, 300),
+    author: String(b.author || '').slice(0, 200),
+    genres: Array.isArray(b.genres) ? b.genres.map(String) : [],
+    cover: typeof b.cover === 'string' && /^covers\/[a-z0-9-]+\.jpg$/.test(b.cover) ? b.cover : '',
+    year: num(b.year, 0, 3000, 0), rating: num(b.rating, 0, 5, 0),
+    binding, finish: ['cloth','gloss','matte'].includes(b.finish) ? b.finish : 'matte',
+    spine: hexOk(b.spine, '#584f46'), band: hexOk(b.band, '#9a7a52'), ink: hexOk(b.ink, '#faf7f0'),
+    face: FACE[b.face] ? b.face : 'serif', caps: !!b.caps,
+    width: num(b.width, 16, 58, 30), height: num(b.height, 180, 260, 220),
+    lean: num(b.lean, -6, 2, 0), depth: num(b.depth, -8, 8, 0), wear: num(b.wear, 0, 1, 0),
+    publisher: String(b.publisher || '').slice(0, 80), blurb: String(b.blurb || '').slice(0, 600),
+    finished: String(b.finished || ''), recommender: b.recommender ? String(b.recommender).slice(0, 60) : '',
+    intro: String(b.intro || '').slice(0, 1500), audio: /^[a-z0-9-]+$/.test(b.audio || '') ? b.audio : '',
+    mood: ['whimsical','wonder','eerie','pastoral','epic','tender'].includes(b.mood) ? b.mood : moodFor(Array.isArray(b.genres) ? b.genres.map(String) : [])
+  };
+}
+const LIB = BOOKS.map(norm);
+const WANT = JSON.parse(document.getElementById('want-data').textContent).map(b => ({...norm(b), shelf: 'want'}));
+let WANT_X = [], READ_X = [], isOwner = false, wantJust = null;
+let recShelf = null, recItems = [], justAdded = null, uid = null, dbRef = null, myItems = null;
+let META = {books: {}, goal: 0, custom: []}, REACT = {}, REACT_DOCS = {}, VOTES = {}, myVote = null, customShelves = [], lastWant = [], pendingApply = false, pendingHash = null, assetsRef = null, sortBy = pref('sort', '');
+const rebuildAll = () => { ALL = [...LIB, ...READ_X, ...WANT, ...WANT_X]; };
+let ALL = [...LIB, ...WANT];
+const setCount = () => { const base = ALL.map(withMeta), n = k => base.filter(b => b.shelf === k).length; $('#count').textContent = `${n('read')} read · ${n('reading') ? n('reading') + ' reading · ' : ''}${n('want')} to read`; };
+setCount();
+
+/* ---------- Spine markup ---------- */
+function vars(b) {
+  return `--w:${b.width}px;--h:${b.height}px;--sp:${b.spine};--bd:${b.band};--ink:${b.ink};--lean:${b.lean}deg;--depth:${b.depth}px;--wear:${b.wear}`;
+}
+function faceHTML(b) {
+  const fs = Math.max(9, Math.min(15, b.width * 0.52));
+  const art = b.cover ? `<span class="art" style="background-image:url('${b.cover}')"></span>` : '';
+  const auth = b.width >= 44 ? `<i style="font-size:${Math.max(9, fs * .72)}px">${esc(b.author)}</i>` : '';
+  const pub = b.width >= 30 && b.publisher ? `<span class="pub">${esc(b.publisher.split(/\s+/)[0])}</span>` : '';
+  return `<span class="face">${art}<span class="settle"></span><span class="rule h"></span><span class="rule f"></span>` +
+    `<span class="lt ${FACE[b.face]}${b.caps ? ' caps' : ''}"><b style="font-size:${fs}px">${esc(b.title.replace(/\s*\(.*?\)\s*$/, ''))}</b>${auth}</span>${pub}` +
+    `<span class="tex ${b.finish}"></span><span class="sheen ${b.finish}"></span><span class="wear"></span><span class="hl"></span></span>`;
+}
+function coverHTML(b) {
+  if (b.cover) return `<span class="cover" style="background-image:url('${b.cover}')"></span>`;
+  return `<span class="cover tset"><span class="tt">${esc(b.title)}</span><hr><span class="ta">${esc(b.author)}</span></span>`;
+}
+function spineHTML(b, i, extra = '') {
+  return `<button class="book${extra}" type="button" data-i="${i}" data-id="${esc(b.id)}" style="${vars(b)}" aria-label="${esc(b.title)} by ${esc(b.author)}">` +
+    `<span class="spine">${faceHTML(b)}${coverHTML(b)}${b.shelf === 'reading' ? `<span class="ribbon"></span><span class="prog" style="height:${b.progress}%"></span>` : ''}<span class="pages${b.binding === 'hardcover' ? ' hb' : ''}"></span></span></button>`;
+}
+
+/* ---------- Hover card ---------- */
+const card = $('#hcard');
+let cardTimer = 0;
+function showCard(b, el) {
+  clearTimeout(cardTimer);
+  const r = el.getBoundingClientRect();
+  const stars = b.rating ? '★'.repeat(b.rating) : 'Unrated';
+  card.innerHTML = `<p class="t">${esc(b.title)}</p><p class="a">${esc(b.author)}</p>` +
+    `<p class="m">${[b.year || '', BIND[b.binding], stars].filter(Boolean).map(esc).join(' · ')}</p>` +
+    (b.genres.length ? `<div class="g">${b.genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : '') +
+    (b.recommender ? `<p class="m" style="margin-top:8px;color:var(--muted)">Recommended by ${esc(b.recommender)}</p>` : '') +
+    (b.shelf === 'want' ? `<p class="m" style="margin-top:8px;color:var(--muted)">On my want-to-read list</p>` : '') +
+    (b.shelf === 'reading' ? `<p class="m" style="margin-top:8px;color:var(--muted)">Reading now · ${b.progress}%</p>` : '') +
+    (b.note ? `<p class="m" style="margin-top:8px;font-style:italic">“${esc(b.note.length > 90 ? b.note.slice(0, 88) + '…' : b.note)}”</p>` : '');
+  const x = Math.min(innerWidth - 132, Math.max(132, r.left + r.width / 2));
+  card.style.left = x + 'px';
+  card.style.top = Math.max(card.offsetHeight + 8, r.top - 14) + 'px';
+  card.classList.add('on');
+}
+function hideCard(now) { clearTimeout(cardTimer); cardTimer = setTimeout(() => card.classList.remove('on'), now ? 0 : 90); }
+
+/* ---------- Shelf ---------- */
+let detailOpen = null;
+function makeShelf(host, label) {
+  host.innerHTML = `<div class="shelf-wrap"><div class="rail no-scrollbar" tabindex="-1"><div class="row"></div></div></div><div class="ledge"></div>`;
+  const rail = host.querySelector('.rail'), row = host.querySelector('.row');
+  let list = [], copies = 1, nodes = [], hoverEl = null, leaveT = 0, raf = 0;
+  const S = { host, rail, get list() { return list; } };
+
+  function curve() {
+    raf = 0;
+    const half = rail.clientWidth / 2, sl = rail.scrollLeft;
+    for (const n of nodes) {
+      const cx = n.offsetLeft + n.offsetWidth / 2 - sl;
+      let t = (cx - half) / half; t = Math.max(-1, Math.min(1, t));
+      const ry = -Math.sign(t) * Math.pow(Math.abs(t), 1.35) * 34;
+      n.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+    }
+  }
+  const queue = () => { if (!raf) raf = requestAnimationFrame(curve); };
+  function overflowCheck() {
+    host.classList.toggle('overflowing', row.scrollWidth > rail.clientWidth + 1);
+    queue();
+  }
+  S.set = (books, justAdded) => {
+    list = books;
+    const total = books.reduce((s, b) => s + b.width + 2, 80);
+    copies = total > 2600 ? 3 : 1;
+    let html = '';
+    for (let c = 0; c < copies; c++) html += books.map((b, i) => spineHTML(b, i, c === (copies === 3 ? 1 : 0) ? ' mid' : '')).join('');
+    row.innerHTML = copies === 1 && books.length ? '<span class="bookend l" aria-hidden="true"></span>' + html + '<span class="bookend r" aria-hidden="true"></span>' : html;
+    nodes = [...row.querySelectorAll('.book')];
+    if (copies === 3) rail.scrollLeft = row.scrollWidth / 3;
+    overflowCheck();
+    if (justAdded) {
+      const el = row.querySelector(`.book.mid[data-id="${CSS.escape(justAdded)}"]`);
+      if (el) { el.scrollIntoView({inline: 'center', block: 'nearest', behavior: 'smooth'}); el.classList.add('animate-shelve-in'); setTimeout(() => el.classList.remove('animate-shelve-in'), 1150); }
+    }
+  };
+  S.elFor = i => row.querySelector(`.book.mid[data-i="${i}"]`) || row.querySelector(`.book[data-i="${i}"]`);
+  S.scrollBy = dx => rail.scrollBy({left: dx, behavior: 'smooth'});
+
+  rail.addEventListener('scroll', () => {
+    if (copies === 3) {
+      const seg = row.scrollWidth / 3;
+      if (rail.scrollLeft < seg * 0.5) rail.scrollLeft += seg;
+      else if (rail.scrollLeft > seg * 1.5) rail.scrollLeft -= seg;
+    }
+    queue();
+    if (hoverEl) { hoverEl.classList.remove('hover'); hoverEl = null; hideCard(true); }
+  }, {passive: true});
+  new ResizeObserver(overflowCheck).observe(rail);
+  rail.addEventListener('wheel', e => {
+    if (!host.classList.contains('overflowing') || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault(); rail.scrollLeft += e.deltaY;
+  }, {passive: false});
+
+  let drag = null, moved = false;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = {x: e.clientX, s: rail.scrollLeft}; moved = false; });
+  rail.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 5) { moved = true; rail.classList.add('dragging'); }
+    if (moved) rail.scrollLeft = drag.s - dx;
+  });
+  const endDrag = () => { drag = null; rail.classList.remove('dragging'); };
+  rail.addEventListener('pointerup', endDrag); rail.addEventListener('pointerleave', endDrag);
+
+  const enter = el => {
+    clearTimeout(leaveT);
+    if (hoverEl && hoverEl !== el) hoverEl.classList.remove('hover');
+    hoverEl = el; el.classList.add('hover');
+    showCard(list[+el.dataset.i], el);
+  };
+  const leave = () => { clearTimeout(leaveT); leaveT = setTimeout(() => { if (hoverEl) hoverEl.classList.remove('hover'); hoverEl = null; }, 90); hideCard(); };
+  row.addEventListener('pointerover', e => { const el = e.target.closest('.book'); if (el && !drag) enter(el); });
+  row.addEventListener('pointerout', e => { const el = e.target.closest('.book'); if (el && !el.contains(e.relatedTarget)) leave(); });
+  row.addEventListener('focusin', e => { const el = e.target.closest('.book'); if (el) enter(el); });
+  row.addEventListener('focusout', leave);
+  row.addEventListener('click', e => {
+    const el = e.target.closest('.book');
+    if (!el || moved) { moved = false; return; }
+    if (hoverEl) { hoverEl.classList.remove('hover'); hoverEl = null; }
+    hideCard(true);
+    openDetail(S, +el.dataset.i, el);
+  });
+  return S;
+}
+
+/* ---------- Detail (pull-out) ---------- */
+function openDetail(S, i, el) {
+  if (detailOpen) closeDetail(true);
+  const b = S.list[i]; if (!b) return;
+  el = el === undefined ? S.elFor(i) : el;
+  let r = el && el.getBoundingClientRect();
+  if (!r || !r.width) { el = null; r = {left: innerWidth / 2 - b.width / 2, top: innerHeight * 0.6, width: b.width, height: b.height}; r.right = r.left + r.width; }
+  if (el) el.classList.add('lifted');
+  prefetchChapter(b);
+  const vp = {w: innerWidth, h: innerHeight};
+  const narrow = vp.w < 720;
+  const coverH = narrow ? vp.h * 0.42 : Math.min(vp.h * 0.6, 480);
+  const scale = coverH / r.height, coverW = COVER_W * scale;
+  let cx, cy, panel;
+  if (narrow) { cx = vp.w / 2; cy = 20 + coverH / 2; panel = `left:20px;right:20px;top:${Math.round(coverH + 40)}px;bottom:16px`; }
+  else {
+    const block = coverW + 56 + Math.min(460, vp.w * 0.4);
+    const left = Math.max(32, (vp.w - block) / 2);
+    cx = left + coverW / 2; cy = vp.h / 2;
+    panel = `left:${Math.round(left + coverW + 56)}px;width:${Math.round(Math.min(460, vp.w * 0.4))}px;top:50%;translate:0 -50%`;
+  }
+  const dx = (cx - coverW / 2) - r.right, dy = cy - (r.top + r.height / 2);
+  const wrap = document.createElement('div');
+  wrap.className = 'detail';
+  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', b.title);
+  const stars = b.rating ? `<span class="stars" aria-label="${b.rating} of 5 stars">${'★'.repeat(b.rating)}${'☆'.repeat(5 - b.rating)}</span>` : `<span class="label">Unrated</span>`;
+  const lbl = b.recommender ? `Recommended by ${b.recommender}` : b.shelf === 'want' ? 'On my want-to-read list' : b.shelf === 'reading' ? `Currently reading · ${b.progress}% through` : b.finished ? `Finished ${b.finished}` : 'On my read shelf';
+  const metaBits = [b.year || '', b.publisher, BIND[b.binding]].filter(Boolean);
+  wrap.innerHTML = `<div class="bd"></div><div class="dstage"><div class="dbook" style="${vars(b)};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform:translate3d(0,0,0) scale(1) rotateY(-26deg)">` +
+    `<span class="spine">${faceHTML(b)}${coverHTML(b)}</span></div></div>` +
+    `<div class="dpanel" style="${panel}"><div class="label">${esc(lbl)}</div><h2>${esc(b.title)}</h2><p class="by">${esc(b.author)}</p>` +
+    (metaBits.length ? `<p class="label" style="margin:0 0 14px">${metaBits.map(esc).join(' · ')}</p>` : '') +
+    (b.genres.length ? `<div class="chips">${b.genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : '') +
+    (b.blurb ? `<p class="bl">${b.recommender ? '“' + esc(b.blurb) + '”' : esc(b.blurb)}</p>` : '') + stars +
+    (b.shelf === 'reading' ? `<div class="pbar" aria-label="${b.progress}% read"><i style="width:${b.progress}%"></i></div>` : '') +
+    (b.note ? `<blockquote class="mynote"><p>${esc(b.note)}</p><cite>My note</cite></blockquote>` : '') +
+    (b.shelf === 'want' && !b.recommender && dbRef && uid ? `<p><button type="button" class="votebtn" data-a="vote" aria-pressed="${myVote === b.id}">${myVote === b.id ? '✓ Voted as my next read' : 'Vote as my next read'}</button></p>` : '') +
+    listenHTML(b) + socialHTML(b) + quizHTML(b) + ownerHTML(b) +
+    `<div class="dctl"><button type="button" data-a="prev">← Previous</button><button type="button" data-a="next">Next →</button><button type="button" class="primary" data-a="close">Shelve it</button>${b.recommender ? '' : '<button type="button" data-a="copylink">Copy link</button>'}${b.extra && isOwner ? '<button type="button" data-a="unshelve">Remove from shelf</button>' : ''}</div></div>`;
+  document.body.appendChild(wrap);
+  const bookEl = wrap.querySelector('.dbook');
+  const state = {wrap, el, S, i, bookEl, closing: false};
+  detailOpen = state;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    wrap.classList.add('open');
+    bookEl.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${scale}) rotateY(-90deg)`;
+  }));
+  try { if (!b.recommender) history.replaceState(null, '', '#book-' + b.id); } catch (err) {}
+  wireDetail(wrap, b);
+  wrap.addEventListener('click', e => {
+    if (detailClick(e, b, wrap)) return;
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'lvol' || a === 'lchap' || a === 'lvoice' || a === 'lsleep') return;
+    if (['listen', 'lpause', 'lstop', 'lmusic'].includes(a)) { listenAction(a, wrap.querySelector('.dpanel')); return; }
+    if (a === 'unshelve') { removeFromShelf(b.id, b.home === 'want' ? 'want' : 'read').then(() => closeDetail(), () => {}); return; }
+    if (a === 'prev') step(-1); else if (a === 'next') step(1);
+    else if (a === 'close' || e.target.classList.contains('bd') || e.target.closest('.dbook')) closeDetail();
+    else if (e.target.closest('details, input, textarea, select, label')) return;
+  });
+  wrap.addEventListener('input', e => { if (e.target.dataset.a === 'lvol') listenAction('lvol', null, e.target); });
+  setTimeout(() => wrap.querySelector('[data-a=listen]')?.focus({preventScroll: true}), 950);
+}
+function step(d) {
+  if (!detailOpen) return;
+  const {S, i} = detailOpen, n = S.list.length;
+  const j = (i + d + n) % n;
+  closeDetail(true);
+  openDetail(S, j);
+}
+function closeDetail(instant) {
+  const st = detailOpen; if (!st || st.closing) return;
+  stopListening();
+  st.closing = true; detailOpen = null;
+  try { if (/^#book-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+  const done = () => { st.wrap.remove(); st.el?.classList.remove('lifted'); if (pendingApply && !detailOpen) { pendingApply = false; apply(); } };
+  if (instant) return done();
+  st.wrap.classList.remove('open');
+  st.bookEl.style.transform = 'translate3d(0,0,0) scale(1) rotateY(-26deg)';
+  setTimeout(done, 620);
+  st.el?.focus({preventScroll: true});
+}
+
+/* ---------- Main shelf + filter ---------- */
+const readingShelf = makeShelf($('#reading-shelf'));
+const mainShelf = makeShelf($('#main-shelf'));
+const wantShelf = makeShelf($('#want-shelf'));
+
+let genre = null, aiIds = null;
+const pills = $('#pills');
+function renderPills() {
+  const counts = {};
+  ALL.forEach(b => b.genres.forEach(g => counts[g] = (counts[g] || 0) + 1));
+  const genres = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+  if (genre && !counts[genre]) genre = null;
+  pills.innerHTML = `<button class="pill" type="button" data-g="" aria-pressed="${!genre}">All<small>${ALL.length}</small></button>` +
+    genres.map(g => `<button class="pill" type="button" data-g="${esc(g)}" aria-pressed="${g === genre}">${esc(g)}<small>${counts[g]}</small></button>`).join('');
+}
+renderPills();
+pills.addEventListener('click', e => {
+  const p = e.target.closest('.pill'); if (!p) return;
+  genre = p.dataset.g || null;
+  pills.querySelectorAll('.pill').forEach(x => x.setAttribute('aria-pressed', x === p));
+  apply();
+});
+function apply() {
+  const base = [...LIB, ...READ_X, ...WANT, ...WANT_X].map(withMeta);
+  const filt = list => {
+    const s = aiIds ? aiIds.map(id => list.find(b => b.id === id)).filter(Boolean) : list;
+    return genre ? s.filter(b => b.genres.includes(genre)) : s;
+  };
+  const f = sortList(filt(base));
+  const rd = f.filter(b => b.shelf === 'reading'), a = f.filter(b => b.shelf === 'read'), w = f.filter(b => b.shelf === 'want');
+  $('#empty').hidden = f.length > 0;
+  $('#main-shelf').hidden = !a.length;
+  $('#read-h').hidden = !(a.length && rd.length);
+  $('#reading-section').hidden = !rd.length;
+  $('#want-section').hidden = !w.length;
+  $('#want-count').textContent = w.length + (w.length === 1 ? ' book' : ' books');
+  $('#reading-count').textContent = rd.length + (rd.length === 1 ? ' book' : ' books');
+  readingShelf.set(rd, wantJust); mainShelf.set(a, wantJust); wantShelf.set(w, wantJust);
+  lastWant = base.filter(b => b.shelf === 'want');
+  renderCustom(f); renderVotes(); renderStats(base); setCount();
+}
+apply();
+
+let samplePromise = null;
+const getSample = () => samplePromise || (samplePromise = (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).catch(() => null));
+const status = $('#status');
+let reqId = 0, qTimer = 0;
+function localSearch(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+  return ALL.map(b => {
+    const hay = [b.title, b.author, b.genres.join(' '), b.blurb].join(' ').toLowerCase();
+    return [b.id, words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0)];
+  }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+async function smartSearch(q) {
+  const sample = await getSample();
+  if (!sample) return {ids: localSearch(q), local: true};
+  const catalogue = ALL.map(withMeta).map(b => [b.id, b.title, b.author, b.year, b.genres.join(', '), (b.shelf === 'want' ? '(want to read) ' : '') + b.blurb.slice(0, 160)].join(' :: ')).join('\n');
+  const prompt = `You are a librarian. A reader typed a search: it may be a title, an author, a subject or a plain-English wish. Do two things.\n1. Match it against this catalogue of the books already on the reader's shelves (one per line: id :: title :: author :: year :: genres :: blurb). Think about mood, themes, audience and genre, not just keywords.\n2. Suggest up to 6 real, published books that are NOT in the catalogue and best fit the search. If it names a specific book or author, put that book or that author's best-known books first.\n\nCATALOGUE\n${catalogue}\n\nSEARCH: ${JSON.stringify(q)}\n\nReturn ONLY JSON: {"ids":["id1"],"books":[{"title":"","author":"","year":0,"pages":0,"genres":[],"blurb":""}]}. ids: catalogue ids exactly as written, best first, at most 20, [] if none fit. books: year is the first publication year, pages a typical page count (0 if unsure), genres one or two from exactly this list: Fiction, Nonfiction, Sci-Fi, Mystery & Thriller, Fantasy, Romance, blurb one neutral sentence without spoilers. Never invent books; use [] if none fit.`;
+  try {
+    const out = await sample.json(prompt, {modelTier: 'quick'});
+    const valid = new Set(ALL.map(b => b.id));
+    const ids = (Array.isArray(out?.ids) ? out.ids : []).map(String).filter(id => valid.has(id)).slice(0, 20);
+    const books = (Array.isArray(out?.books) ? out.books : []).filter(b => b && b.title).slice(0, 6).map(b => ({
+      title: String(b.title).slice(0, 300), author: String(b.author || '').slice(0, 200), year: num(b.year, 0, 3000, 0), pages: num(b.pages, 0, 5000, 0),
+      genres: (Array.isArray(b.genres) ? b.genres : []).map(String).filter(g => GENRES.includes(g)).slice(0, 2), blurb: String(b.blurb || '').slice(0, 400)}));
+    return {ids, books};
+  } catch (e) {
+    if (e?.code === 'rate_limited') return {error: 'Too many searches — try again in a moment.'};
+    if (e?.code === 'not_granted') { samplePromise = Promise.resolve(null); return {ids: localSearch(q), local: true}; }
+    return {ids: localSearch(q), local: true};
+  }
+}
+$('#q').addEventListener('input', e => {
+  const q = e.target.value.trim();
+  clearTimeout(qTimer);
+  if (q.length < 2) { reqId++; aiIds = null; status.textContent = ''; renderOutside([], ''); apply(); return; }
+  qTimer = setTimeout(async () => {
+    const id = ++reqId;
+    status.textContent = 'Searching…';
+    const res = await smartSearch(q);
+    if (id !== reqId) return;
+    if (res.error) { status.textContent = res.error; return; }
+    aiIds = res.ids;
+    renderOutside(res.books || [], q);
+    status.textContent = `${res.ids.length} on my shelves` + (outsideBooks.length ? ` · ${outsideBooks.length} more` : '');
+    apply();
+  }, 600);
+});
+
+let outsideBooks = [], outsideQ = '';
+function renderOutside(books, q) {
+  outsideBooks = books.filter(r => !onShelf(r.title)); outsideQ = q;
+  $('#outside').hidden = !outsideBooks.length;
+  $('#ocards').innerHTML = outsideBooks.map((r, i) => {
+    const b = buildBook(r);
+    const acts = isOwner && dbRef
+      ? `<button type="button" data-k="${i}" data-act="read">+ Read</button><button type="button" data-k="${i}" data-act="want">+ Want to read</button>`
+      : `<button type="button" data-k="${i}" data-act="rec">Recommend it</button>`;
+    return `<article class="ocard"><button type="button" class="oc-cover" data-k="${i}" data-act="view" aria-label="More about ${esc(r.title)}">${miniCover(b)}</button>` +
+      `<div class="oc-t"><b>${esc(r.title)}</b><span>${esc(r.author)}${r.year ? ' · ' + r.year : ''}</span><div class="oc-a">${acts}</div></div></article>`;
+  }).join('');
+}
+async function shelveFound(r, which) {
+  const id = await addToShelf(r, which);
+  wantJust = id; setTimeout(() => { wantJust = null; }, 1600);
+  if (aiIds) aiIds = [id, ...aiIds];
+  if (!detailOpen) apply();
+  return id;
+}
+$('#ocards').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const r = outsideBooks[+btn.dataset.k]; if (!r) return;
+  const act = btn.dataset.act;
+  if (act === 'view') { openDlg(box => foundStep(box, r, outsideQ)); return; }
+  if (act === 'rec') { openDlg(box => detailsStep(box, r, '')); return; }
+  const btns = btn.parentElement.querySelectorAll('button'), label = btn.textContent;
+  btns.forEach(x => x.disabled = true); btn.textContent = 'Adding…';
+  try { await shelveFound(r, act); btn.textContent = act === 'read' ? '✓ On my Read shelf' : '✓ On Want to Read'; }
+  catch (err) { btns.forEach(x => x.disabled = false); btn.textContent = label; status.textContent = err.message || 'Could not add it just now.'; }
+});
+
+/* ---------- Keyboard ---------- */
+addEventListener('keydown', e => {
+  if (dlgOpen) { if (e.key === 'Escape') closeDlg(); return; }
+  if (detailOpen) {
+    if (e.key === 'Escape') { e.preventDefault(); closeDetail(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    return;
+  }
+  if (libEl && e.key === 'Escape') { closeLib(); return; }
+  if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (e.key === 'ArrowLeft') mainShelf.scrollBy(-320);
+  if (e.key === 'ArrowRight') mainShelf.scrollBy(320);
+});
+addEventListener('resize', () => hideCard(true));
+
+/* ---------- Recommendations ---------- */
+function hash(str, salt) {
+  let h = 2166136261 ^ salt;
+  for (const c of str) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+  return (h >>> 0) / 4294967295;
+}
+function hsl2hex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
+  return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function buildBook(r) {
+  const key = (r.title + '|' + r.author).toLowerCase();
+  const p = num(r.pages, 0, 5000, 0) || 180 + Math.round(hash(key, 9) * 220);
+  const binding = p > 420 ? 'hardcover' : p < 260 ? 'mass' : 'paperback';
+  const finish = binding === 'hardcover' ? 'cloth' : hash(key, 1) < .5 ? 'gloss' : 'matte';
+  const height = Math.round(binding === 'hardcover' ? 236 + hash(key, 2) * 18 : binding === 'mass' ? 196 + hash(key, 2) * 14 : 214 + hash(key, 2) * 16);
+  const width = Math.round(Math.max(16, Math.min(58, p * 0.055 + (hash(key, 3) - .5) * 6)));
+  const hue = hash(key, 4) * 360, light = 24 + hash(key, 5) * 22;
+  return {
+    title: String(r.title).slice(0, 300), author: String(r.author || '').slice(0, 200), year: num(r.year, 0, 3000, 0),
+    publisher: String(r.publisher || '').slice(0, 80), cover: '', binding, finish, height, width,
+    spine: hsl2hex(hue, 26 + hash(key, 6) * 22, light), band: hsl2hex((hue + 35) % 360, 58, 58), ink: '#faf7f0',
+    face: ['serif', 'sans', 'mono'][Math.floor(hash(key, 7) * 3) % 3], caps: hash(key, 8) < .4,
+    lean: +(-5 * hash(key, 10) ** 2.5).toFixed(1), depth: +(-7 + 14 * hash(key, 11)).toFixed(1), wear: +(.35 * hash(key, 12)).toFixed(2)
+  };
+}
+function toBook(it) {
+  const name = String(it.recommender || 'a visitor').slice(0, 60);
+  return norm({...it, id: 'rec-' + String(it.id || ''), cover: '', genres: [], blurb: it.note || '', rating: 0, finished: '', recommender: name});
+}
+function renderRecs() {
+  const sec = $('#rec-section');
+  if (!recItems.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  if (!recShelf) recShelf = makeShelf($('#rec-shelf'));
+  $('#rec-count').textContent = recItems.length + (recItems.length === 1 ? ' book' : ' books');
+  recShelf.set(recItems.map(toBook), justAdded ? 'rec-' + justAdded : null);
+}
+async function initDb() {
+  if (!window.claude?.use) return;
+  const db = await window.claude.use('db').catch(() => null);
+  if (!db) return;
+  dbRef = db;
+  const user = await window.claude.use('user').catch(() => null);
+  uid = user ? await user.id().catch(() => null) : null;
+  isOwner = user && user.isOwner ? !!(await Promise.resolve(user.isOwner()).catch(() => false)) : false;
+  for (const which of ['read', 'want']) db.doc('shelf/' + which).onSnapshot(snap => {
+    const items = snap.data()?.items;
+    const list = (Array.isArray(items) ? items.slice(0, 300) : []).filter(x => x && typeof x === 'object')
+      .map(x => ({...norm({...x, cover: '', recommender: '', audio: ''}), id: String(x.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40), shelf: which, extra: true}));
+    if (which === 'want') WANT_X = list; else READ_X = list;
+    rebuildAll(); renderPills(); refresh(); if (pendingHash) openFromHash();
+  }, () => {});
+  assetsRef = isOwner ? await window.claude.use('assets').catch(() => null) : null;
+  db.doc('shelf/meta').onSnapshot(snap => { META = readMeta(snap.data()); refresh(); }, () => {});
+  db.collection('reactions').onSnapshot(snap => aggregateReactions(snap.docs), () => {});
+  db.collection('votes').onSnapshot(snap => {
+    VOTES = {}; myVote = null;
+    for (const d of snap.docs) { const v = String(d.data()?.book || ''); if (!v) continue; VOTES[v] = (VOTES[v] || 0) + 1; if (d.id === uid) myVote = v; }
+    renderVotes();
+  }, () => {});
+  db.collection('recommendations').onSnapshot(snap => {
+    const all = [];
+    for (const d of snap.docs) {
+      const items = d.data()?.items;
+      if (Array.isArray(items)) items.slice(0, 200).forEach(it => it && typeof it === 'object' && all.push({...it, _owner: d.id}));
+      if (uid && d.id === uid && !snap.metadata.fromCache) myItems = Array.isArray(items) ? items.slice() : [];
+    }
+    all.sort((a, b) => num(b.created_at, 0, 1e14, 0) - num(a.created_at, 0, 1e14, 0));
+    recItems = all.slice(0, 200);
+    renderRecs();
+  }, () => {});
+}
+setTimeout(initDb, 0);
+
+async function recommend(input) {
+  if (!dbRef) throw new Error('Recommendations need you to be signed in to claude.ai.');
+  if (!uid) throw new Error('Recommendations need a signed-in claude.ai account.');
+  const ref = dbRef.doc('recommendations/' + uid);
+  let mine = myItems;
+  if (!mine) { const s = await ref.get(); mine = Array.isArray(s.data()?.items) ? s.data().items.slice() : []; }
+  const item = {...buildBook(input), id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), created_at: Date.now(),
+    recommender: input.recommender, note: input.note || null};
+  const next = [item, ...mine].slice(0, 50);
+  try { await ref.set({items: next}); }
+  catch (e) {
+    if (e?.code === 'invalid_argument') throw new Error('Only people the owner shares this page with as Contributors can leave recommendations.');
+    if (e?.code === 'quota_exceeded') throw new Error('The recommendation shelf is full right now.');
+    throw new Error('Could not save just now — please try again.');
+  }
+  myItems = next;
+  if (!recItems.some(x => x.id === item.id)) recItems = [item, ...recItems];
+  justAdded = item.id;
+  renderRecs();
+  setTimeout(() => { justAdded = null; }, 1400);
+}
+
+/* ---------- Recommend dialog ---------- */
+let dlgOpen = null;
+function closeDlg() {
+  const w = dlgOpen; if (!w) return;
+  dlgOpen = null; w.ctl?.abort();
+  w.el.classList.remove('on'); setTimeout(() => w.el.remove(), 450);
+  $('#rec-open').focus({preventScroll: true});
+}
+function miniCover(b) {
+  return `<div class="mini tset" style="${vars(b)};background:${b.spine}"><span class="tt">${esc(b.title)}</span><hr><span class="ta">${esc(b.author)}${b.year ? ', ' + b.year : ''}</span></div>`;
+}
+function openDlg(step = searchStep) {
+  if (dlgOpen) return;
+  const el = document.createElement('div');
+  el.className = 'dlg-wrap';
+  el.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h"></div>`;
+  document.body.appendChild(el);
+  const box = el.querySelector('.dlg');
+  dlgOpen = {el, ctl: null};
+  requestAnimationFrame(() => el.classList.add('on'));
+  el.addEventListener('click', e => { if (e.target === el) closeDlg(); });
+  step(box);
+}
+function searchStep(box, keep = '') {
+  box.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="label">For my shelf</div><h3 id="dlg-h">Recommend a book</h3>` +
+    `<p class="sub">Find a book you think I'd love. It will slide onto the &ldquo;Recommended to me&rdquo; shelf.</p>` +
+    `<input id="rq" type="search" placeholder="Search by title or author…" autocomplete="off" aria-label="Search by title or author" value="${esc(keep)}">` +
+    `<p class="hint" id="rhint" aria-live="polite"></p><ul class="res" id="rres"></ul>` +
+    `<div class="acts"><button class="linkish" type="button" id="manual">Can't find it? Enter it by hand</button></div>`;
+  box.querySelector('.x').onclick = closeDlg;
+  box.querySelector('#manual').onclick = () => manualStep(box);
+  const inp = box.querySelector('#rq'), hint = box.querySelector('#rhint'), list = box.querySelector('#rres');
+  let t = 0, results = [];
+  const run = async q => {
+    dlgOpen?.ctl?.abort();
+    const ctl = new AbortController(); if (dlgOpen) dlgOpen.ctl = ctl;
+    const sample = await getSample();
+    if (!sample) { hint.textContent = 'Book search isn’t available here — enter the book by hand below.'; return; }
+    hint.textContent = 'Searching…';
+    try {
+      const out = await sample.json(`Find up to 8 real, published books that match this library search: ${JSON.stringify(q)}. Treat it as a title and/or author lookup. Reply with JSON only: {"books":[{"title":"","author":"","year":0,"pages":0,"publisher":""}]}. Use the original title and the author's usual name, first publication year, and a typical page count (0 if unsure). Best match first. Never invent books; return {"books":[]} if none match.`, {modelTier: 'quick', signal: ctl.signal});
+      if (ctl.signal.aborted) return;
+      results = (Array.isArray(out?.books) ? out.books : []).filter(b => b && b.title).slice(0, 8)
+        .map(b => ({title: String(b.title).slice(0, 300), author: String(b.author || '').slice(0, 200), year: num(b.year, 0, 3000, 0), pages: num(b.pages, 0, 5000, 0), publisher: String(b.publisher || '').slice(0, 80)}));
+      hint.textContent = results.length ? '' : 'Nothing found — try another spelling, or enter it by hand.';
+      list.innerHTML = results.map((r, i) => { const b = buildBook(r); return `<li><button type="button" data-k="${i}"><span class="thumb" style="background:${b.spine};--bd:${b.band}"></span><span class="rt"><b>${esc(r.title)}</b><span>${esc(r.author)}${r.year ? ' · ' + r.year : ''}</span></span><span class="pick">Pick</span></button></li>`; }).join('');
+    } catch (e) {
+      if (ctl.signal.aborted) return;
+      hint.textContent = e?.code === 'rate_limited' ? 'Too many searches — try again in a moment.' : e?.code === 'not_granted' ? 'Book search isn’t available here — enter the book by hand below.' : 'Search failed — try again, or enter it by hand.';
+    }
+  };
+  inp.addEventListener('input', () => {
+    clearTimeout(t); const q = inp.value.trim();
+    if (q.length < 2) { dlgOpen?.ctl?.abort(); list.innerHTML = ''; hint.textContent = ''; return; }
+    t = setTimeout(() => run(q), 280);
+  });
+  list.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k != null) detailsStep(box, results[+k], inp.value); });
+  setTimeout(() => inp.focus(), 60);
+  if (keep.trim().length >= 2) run(keep.trim());
+}
+function manualStep(box) {
+  box.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="label">For my shelf</div><h3 id="dlg-h">Enter a book</h3>` +
+    `<label class="label" for="mtitle">Title</label><input id="mtitle" maxlength="300" autocomplete="off">` +
+    `<label class="label" for="mauthor">Author</label><input id="mauthor" maxlength="200" autocomplete="off">` +
+    `<p class="err" id="merr"></p><div class="acts"><button type="button" id="mback">Back</button><button type="button" class="primary" id="mnext">Continue</button></div>`;
+  box.querySelector('.x').onclick = closeDlg;
+  box.querySelector('#mback').onclick = () => searchStep(box);
+  box.querySelector('#mnext').onclick = () => {
+    const title = box.querySelector('#mtitle').value.trim(), author = box.querySelector('#mauthor').value.trim();
+    if (!title) { box.querySelector('#merr').textContent = 'Add a title.'; return; }
+    detailsStep(box, {title, author, year: 0, pages: 0, publisher: ''}, '');
+  };
+  setTimeout(() => box.querySelector('#mtitle').focus(), 60);
+}
+function detailsStep(box, picked, q) {
+  const b = buildBook(picked);
+  box.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="label">Your pick</div><h3 id="dlg-h">${esc(picked.title)}</h3>` +
+    `<div class="row2" style="margin-top:12px">${miniCover(b)}<div style="flex:1"><p class="sub" style="margin:0">${esc(picked.author)}${picked.year ? ' · ' + picked.year : ''}</p>` +
+    `<label class="label" for="rname">Your name</label><input id="rname" maxlength="60" autocomplete="name" required></div></div>` +
+    `<label class="label" for="rnote">Why should I read it?</label><textarea id="rnote" rows="3" maxlength="500"></textarea>` +
+    `<p class="err" id="rerr" role="alert"></p><div class="acts"><button type="button" id="rback">Back</button><button type="button" class="primary" id="rsend">Recommend it</button></div>`;
+  box.querySelector('.x').onclick = closeDlg;
+  box.querySelector('#rback').onclick = () => searchStep(box, q);
+  const send = box.querySelector('#rsend'), err = box.querySelector('#rerr');
+  send.onclick = async () => {
+    const name = box.querySelector('#rname').value.trim(), note = box.querySelector('#rnote').value.trim();
+    if (name.length < 1 || name.length > 60) { err.textContent = 'Add your name (up to 60 characters).'; return; }
+    if (note.length > 500) { err.textContent = 'Keep the note under 500 characters.'; return; }
+    send.disabled = true; send.textContent = 'Shelving…'; err.textContent = '';
+    try { await recommend({...picked, recommender: name, note}); closeDlg(); }
+    catch (e) { err.textContent = e.message; send.disabled = false; send.textContent = 'Recommend it'; }
+  };
+  setTimeout(() => box.querySelector('#rname').focus(), 60);
+}
+/* ---------- Pick a book for me ---------- */
+const pickBtn = $('#pick');
+pickBtn.addEventListener('click', () => {
+  if (detailOpen || pickBtn.disabled) return;
+  const shelves = [mainShelf, wantShelf].filter(S => S.list.length && S.host.offsetParent);
+  const pool = shelves.flatMap(S => S.list.map((b, i) => [S, i]));
+  if (!pool.length) return;
+  const [S, i] = pool[Math.floor(Math.random() * pool.length)];
+  const el = S.elFor(i);
+  pickBtn.disabled = true;
+  S.host.scrollIntoView({block: 'center', behavior: 'smooth'});
+  S.rail.scrollTo({left: el.offsetLeft - S.rail.clientWidth / 2 + el.offsetWidth / 2, behavior: 'smooth'});
+  const nodes = [...S.host.querySelectorAll('.book')].filter(n => n.getBoundingClientRect().width);
+  let k = 0;
+  const flick = () => {
+    nodes.forEach(n => n.classList.remove('hover'));
+    if (k++ < 7) { nodes[Math.floor(Math.random() * nodes.length)]?.classList.add('hover'); setTimeout(flick, 120 + k * 18); }
+    else { pickBtn.disabled = false; openDetail(S, i, el); }
+  };
+  setTimeout(flick, 350);
+});
+
+/* ---------- Ask the librarian ---------- */
+let libEl = null, libBusy = false, libCtl = null;
+const libMsgs = [];
+const SUGGEST = ['What should I read next from my want-to-read list?', 'Which of my books are the spookiest?', 'Something short I could finish tonight', 'What do my read books say about my taste?'];
+const allBooks = () => [...ALL.map(withMeta), ...recItems.map(toBook)];
+const findBook = id => allBooks().find(b => b.id === id);
+function fmt(t) {
+  return esc(t)
+    .replace(/\[\[([a-z0-9-]+)\]\]/gi, (m, id) => { const b = findBook(id); return b ? `<button type="button" class="blink" data-id="${esc(id)}">${esc(b.title.replace(/\s*\(.*?\)\s*$/, ''))}</button>` : ''; })
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+function renderLib() {
+  if (!libEl) return;
+  const log = libEl.querySelector('.lib-log');
+  log.innerHTML = libMsgs.length
+    ? libMsgs.map(m => `<div class="msg ${m.role === 'user' ? 'u' : 'a'}${m.err ? ' err' : ''}">${m.role === 'user' ? esc(m.content) : fmt(m.content || '…')}</div>`).join('')
+    : `<p class="lib-empty">Ask about anything on these shelves: what to read next, which books feel alike, or what suits a rainy afternoon.</p>`;
+  log.scrollTop = log.scrollHeight;
+  libEl.querySelector('.lib-sug').hidden = libMsgs.length > 0;
+  libEl.querySelector('.send').disabled = libBusy;
+}
+async function askLib(q) {
+  q = q.trim(); if (!q || libBusy) return;
+  libBusy = true;
+  libMsgs.push({role: 'user', content: q});
+  const ans = {role: 'assistant', content: ''};
+  libMsgs.push(ans); renderLib();
+  const sample = await getSample();
+  if (!sample) { ans.content = 'The librarian needs Claude, which isn’t available on this page right now.'; ans.err = true; libBusy = false; renderLib(); return; }
+  const cat = allBooks().map(b => [b.id, b.title, b.author, b.year || '', b.shelf === 'want' ? 'want to read' : b.recommender ? 'recommended by a visitor' : 'read', b.genres.join(', '), b.blurb.slice(0, 140)].join(' :: ')).join('\n');
+  const sys = `You are the warm, well-read librarian of a personal home library. Answer the visitor's questions about the books on these shelves: recommendations, comparisons, themes, what to read next. Keep answers short (under 120 words), friendly and specific. Base everything you say about what is on the shelves on the catalogue below; you may use general knowledge about the books themselves. Whenever you mention a book that is in the catalogue, write its id in double square brackets, like [[${LIB[0].id}]], instead of its title. No headings or tables.\n\nCATALOGUE (id :: title :: author :: year :: shelf :: genres :: blurb)\n${cat}`;
+  const convo = libMsgs.filter(m => m !== ans && !m.err && m.content).map(m => ({role: m.role, content: m.content}));
+  convo[0] = {role: 'user', content: sys + '\n\nVisitor: ' + convo[0].content};
+  libCtl = new AbortController();
+  try {
+    const res = await sample(convo, {cache: false, signal: libCtl.signal, onText: ({text}) => { ans.content = text; renderLib(); }});
+    ans.content = res.text || ans.content;
+  } catch (e) {
+    ans.err = true;
+    ans.content = e?.code === 'rate_limited' ? 'The librarian needs a moment — try again shortly.' : e?.code === 'not_granted' ? 'The librarian isn’t available on this page.' : libCtl.signal.aborted ? 'Stopped.' : 'Something went wrong — please ask again.';
+  }
+  libBusy = false; renderLib();
+}
+function openBook(id) {
+  const find = () => [readingShelf, mainShelf, wantShelf, ...customShelves, recShelf].filter(Boolean).map(S => [S, S.list.findIndex(b => b.id === id)]).find(x => x[1] >= 0);
+  let hit = find();
+  if (!hit) {
+    aiIds = null; genre = null; $('#q').value = ''; status.textContent = '';
+    pills.querySelectorAll('.pill').forEach((x, k) => x.setAttribute('aria-pressed', k === 0));
+    apply(); hit = find();
+  }
+  if (!hit) return;
+  const [S, i] = hit, el = S.elFor(i);
+  if (el && el.offsetParent) S.rail.scrollLeft = el.offsetLeft - S.rail.clientWidth / 2 + el.offsetWidth / 2;
+  openDetail(S, i, el && el.offsetParent ? el : null);
+}
+function openLib() {
+  if (libEl) { libEl.querySelector('textarea').focus(); return; }
+  libEl = document.createElement('aside');
+  libEl.className = 'lib';
+  libEl.setAttribute('aria-label', 'Ask the librarian');
+  libEl.innerHTML = `<div class="lib-h"><div><div class="label">Ask the librarian</div><h3>What shall we read?</h3></div><button class="x" type="button" aria-label="Close">×</button></div>` +
+    `<div class="lib-log" aria-live="polite"></div><div class="lib-sug">${SUGGEST.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>` +
+    `<form class="lib-f"><textarea id="libq" rows="2" placeholder="Ask about the books on these shelves…" aria-label="Your question for the librarian"></textarea><button type="submit" class="send">Ask</button></form>`;
+  document.body.appendChild(libEl);
+  const ta = libEl.querySelector('textarea');
+  libEl.querySelector('.x').onclick = closeLib;
+  libEl.querySelector('.lib-sug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) askLib(b.textContent); });
+  libEl.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const q = ta.value; if (q.trim() && !libBusy) { ta.value = ''; askLib(q); } });
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); libEl.querySelector('form').requestSubmit(); } });
+  libEl.querySelector('.lib-log').addEventListener('click', e => { const b = e.target.closest('.blink'); if (b) openBook(b.dataset.id); });
+  renderLib();
+  requestAnimationFrame(() => libEl.classList.add('on'));
+  setTimeout(() => ta.focus({preventScroll: true}), 80);
+}
+function closeLib() {
+  const el = libEl; if (!el) return;
+  libEl = null; libCtl?.abort();
+  el.classList.remove('on'); setTimeout(() => el.remove(), 600);
+  $('#lib-open').focus({preventScroll: true});
+}
+$('#lib-open').addEventListener('click', () => libEl ? closeLib() : openLib());
+
+
+/* ---------- Background music (generated in the browser) ---------- */
+const Music = (() => {
+  let ctx = null, master = null, verb = null, timer = 0, mood = null, step = 0, next = 0, chordIdx = 0, mel = 7, drone = null, vol = 0.5, on = true;
+  const hz = (root, semis) => root * Math.pow(2, semis / 12);
+  function impulse(sec) {
+    const len = ctx.sampleRate * sec, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    return buf;
+  }
+  function init() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    verb = ctx.createConvolver(); verb.buffer = impulse(3.2);
+    const wet = ctx.createGain(); wet.gain.value = 0.55; verb.connect(wet); wet.connect(master);
+  }
+  function out(node, dry = 0.7, wet = 0.6) {
+    const g1 = ctx.createGain(); g1.gain.value = dry; node.connect(g1); g1.connect(master);
+    const g2 = ctx.createGain(); g2.gain.value = wet; node.connect(g2); g2.connect(verb);
+  }
+  function pad(freqs, t, dur, m) {
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = m.cut; f.Q.value = 0.4;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(m.padGain, t + dur * 0.3); g.gain.linearRampToValueAtTime(0, t + dur + 1.5);
+    f.connect(g); out(g, 0.6, 0.7);
+    for (const fr of freqs) for (const det of [-7, 7]) {
+      const o = ctx.createOscillator(); o.type = m.padWave; o.frequency.value = fr; o.detune.value = det;
+      o.connect(f); o.start(t); o.stop(t + dur + 1.6);
+    }
+  }
+  function bell(fr, t, m, v = 1) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(m.noteGain * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + m.decay);
+    out(g, 0.55, 0.8);
+    [[1, 1], [2, m.bright], [3.01, m.bright * 0.35]].forEach(([mul, amp]) => {
+      if (!amp) return;
+      const o = ctx.createOscillator(); o.type = mul === 1 ? m.noteWave : 'sine'; o.frequency.value = fr * mul;
+      const a = ctx.createGain(); a.gain.value = amp; o.connect(a); a.connect(g); o.start(t); o.stop(t + m.decay + 0.1);
+    });
+  }
+  function drum(t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.35);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); out(g, 0.8, 0.25); o.start(t); o.stop(t + 0.65);
+  }
+  function startDrone(m) {
+    if (!m.drone) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = m.root / 2; g.gain.value = 0;
+    g.gain.linearRampToValueAtTime(m.drone, ctx.currentTime + 4);
+    lfo.frequency.value = 0.07; lg.gain.value = 3; lfo.connect(lg); lg.connect(o.detune);
+    o.connect(g); out(g, 0.8, 0.5); o.start(); lfo.start();
+    drone = {o, lfo, g};
+  }
+  function tick() {
+    const m = mood, spb = 60 / m.tempo / 2;
+    while (next < ctx.currentTime + 0.25) {
+      const t = next;
+      if (step % 16 === 0) {
+        const deg = m.prog[chordIdx++ % m.prog.length], sc = m.scale;
+        const tri = [0, 2, 4].map(k => { const i = deg + k; return hz(m.root, sc[i % sc.length] + 12 * Math.floor(i / sc.length)); });
+        pad(tri, t, spb * 16, m);
+        m.chord = deg;
+      }
+      if (m.drum && m.drum[step % 16]) drum(t);
+      if (Math.random() < m.density * (step % 4 === 0 ? 1.4 : step % 2 ? 0.6 : 1)) {
+        mel += Math.round((Math.random() - 0.5) * 3.2);
+        if (step % 8 === 0) mel = m.chord + 7 + (Math.random() < .5 ? 0 : 2);
+        mel = Math.max(5, Math.min(m.scale.length * 2 + 4, mel));
+        const sc = m.scale, s = sc[mel % sc.length] + 12 * Math.floor(mel / sc.length);
+        bell(hz(m.root, s), t + (Math.random() - .5) * m.swing, m, 0.6 + Math.random() * 0.4);
+      }
+      step++; next += spb;
+    }
+  }
+  const MOODS = {
+    whimsical: {label: 'music-box', root: 261.63, scale: [0, 2, 4, 7, 9], prog: [0, 3, 4, 2], tempo: 104, density: .55, padWave: 'triangle', padGain: .05, cut: 1400, noteWave: 'sine', noteGain: .16, bright: .5, decay: 1.4, swing: .02, drone: 0},
+    wonder: {label: 'dreamy', root: 220, scale: [0, 2, 4, 6, 7, 9, 11], prog: [0, 1, 4, 5], tempo: 66, density: .32, padWave: 'sawtooth', padGain: .035, cut: 900, noteWave: 'sine', noteGain: .13, bright: .35, decay: 3.2, swing: .05, drone: .05},
+    eerie: {label: 'eerie', root: 110, scale: [0, 1, 3, 5, 7, 8, 10], prog: [0, 5, 1, 0], tempo: 52, density: .18, padWave: 'sawtooth', padGain: .03, cut: 520, noteWave: 'triangle', noteGain: .12, bright: .25, decay: 3.8, swing: .12, drone: .09},
+    pastoral: {label: 'pastoral', root: 196, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 3, 4, 0, 5, 3, 1, 4], tempo: 84, density: .42, padWave: 'triangle', padGain: .055, cut: 1100, noteWave: 'triangle', noteGain: .12, bright: .15, decay: 1.8, swing: .03, drone: 0},
+    epic: {label: 'adventurous', root: 146.83, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 5, 2, 6], tempo: 86, density: .36, padWave: 'sawtooth', padGain: .04, cut: 1000, noteWave: 'triangle', noteGain: .12, bright: .3, decay: 2.2, swing: .01, drone: .05, drum: [1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0]},
+    tender: {label: 'gentle piano', root: 174.61, scale: [0, 2, 4, 7, 9], prog: [0, 3, 1, 4], tempo: 60, density: .3, padWave: 'sine', padGain: .07, cut: 900, noteWave: 'sine', noteGain: .15, bright: .25, decay: 2.8, swing: .04, drone: 0},
+  };
+  return {
+    MOODS,
+    start(name) {
+      init(); this.stop(true);
+      ctx.resume();
+      mood = {...MOODS[name] || MOODS.pastoral}; step = 0; chordIdx = 0; mel = 7; next = ctx.currentTime + 0.1;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(0, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(on ? vol * 0.55 : 0, ctx.currentTime + 3);
+      startDrone(mood); tick(); timer = setInterval(tick, 60);
+    },
+    stop(now) {
+      if (!ctx) return;
+      clearInterval(timer); timer = 0;
+      const t = ctx.currentTime, d = drone; drone = null;
+      master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(0, t + (now ? 0.05 : 1.8));
+      if (d) setTimeout(() => { try { d.o.stop(); d.lfo.stop(); } catch (e) {} }, now ? 80 : 2000);
+    },
+    pause() { ctx?.suspend(); }, resume() { ctx?.resume(); },
+    setVolume(v) { vol = v; if (ctx && timer) master.gain.setTargetAtTime(on ? vol * 0.55 : 0, ctx.currentTime, 0.2); },
+    toggle() { on = !on; if (ctx && timer) master.gain.setTargetAtTime(on ? vol * 0.55 : 0, ctx.currentTime, 0.2); return on; },
+    get on() { return on; }, get volume() { return vol; }
+  };
+})();
+
+/* ---------- Read aloud ---------- */
+let ttsP = null, listening = null, ttsNow = null, ttsReady = false;
+const getTTS = () => ttsP || (ttsP = (window.claude?.use ? window.claude.use('tts') : Promise.resolve(null)).catch(() => null).then(t => {
+  if (t) {
+    t.onLine(({id}) => {
+      const L = listening;
+      if (!L || !id) return;
+      const r = L.reader;
+      if (r) {
+        r.querySelectorAll('p.on').forEach(p => p.classList.remove('on'));
+        const p = r.querySelector(`[data-l="${id}"]`); if (p) { p.classList.add('on'); r.scrollTo({top: p.offsetTop - r.offsetTop - 20, behavior: 'smooth'}); }
+      }
+      const m = /^c(\d+)-/.exec(id); if (m) { L.cur = +m[1]; const sel = L.panel.querySelector('[data-a=lchap]'); if (sel) sel.value = m[1]; }
+      if (id === L.lastId) continueReading(L);
+    });
+    t.onState(({state}) => {
+      const L = listening;
+      if (!L || !L.spoke) return;
+      if (state === 'idle' && Date.now() - L.spoke < 800) return;
+      L.state = state;
+      if (state === 'idle') { Music.stop(); L.done = true; clearTimeout(L.sleepT); }
+      syncListen(L);
+    });
+  }
+  ttsNow = t; ttsReady = true;
+  return t;
+}));
+setTimeout(getTTS, 0);
+setTimeout(() => ALL.forEach(b => prefetchChapter(b, 1)), 1500);
+function moodFor(genres) {
+  return genres.includes('Mystery & Thriller') ? 'eerie' : genres.includes('Fantasy') || genres.includes('Sci-Fi') ? 'wonder' : genres.includes('Romance') ? 'tender' : 'pastoral';
+}
+const VOICES = [['', 'My Claude voice'], ['buttery', 'Buttery'], ['airy', 'Airy'], ['glassy', 'Glassy'], ['rounded', 'Rounded']];
+function pref(k, d) { try { return localStorage.getItem('vl-' + k) ?? d; } catch (e) { return d; } }
+function setPref(k, v) { try { localStorage.setItem('vl-' + k, v); } catch (e) {} }
+function chapterOptions(b) {
+  const idx = chapterIndex[b.audio];
+  const names = idx ? idx.chapters : ['Chapter 1'];
+  return names.map((n, i) => `<option value="${i + 1}">${esc(n.length > 60 ? n.slice(0, 58) + '…' : n)}</option>`).join('');
+}
+function listenHTML(b) {
+  const voice = pref('voice', '');
+  return `<div class="listen"><button type="button" class="lbtn" data-a="listen"><span aria-hidden="true">▶</span> Listen</button>` +
+    `<span class="label">${b.audio ? 'The book, read aloud' : 'A spoken introduction'} · ${esc(Music.MOODS[b.mood].label)} music</span></div>` +
+    `<div class="lopts">` +
+    (b.audio ? `<label><span class="label">Start at</span><select data-a="lchap" aria-label="Chapter">${chapterOptions(b)}</select></label>` : '') +
+    `<label><span class="label">Voice</span><select data-a="lvoice" aria-label="Voice">${VOICES.map(([v, n]) => `<option value="${v}"${v === voice ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
+    `<label><span class="label">Sleep</span><select data-a="lsleep" aria-label="Sleep timer"><option value="0">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></label></div>` +
+    `<div class="lctl" hidden><button type="button" data-a="lpause">Pause</button><button type="button" data-a="lstop">Stop</button>` +
+    `<button type="button" data-a="lmusic" aria-pressed="${Music.on}">Music ${Music.on ? 'on' : 'off'}</button>` +
+    `<label class="vol"><span class="label">Music</span><input type="range" min="0" max="1" step="0.05" value="${Music.volume}" aria-label="Music volume" data-a="lvol"></label></div>` +
+    `<p class="lnote" hidden></p><div class="reader" hidden></div>`;
+}
+function syncListen(L = listening) {
+  if (!L || !L.panel || !L.panel.isConnected) return;
+  const ctl = L.panel.querySelector('.lctl'), btn = L.panel.querySelector('[data-a=listen]'), pause = L.panel.querySelector('[data-a=lpause]');
+  const active = !L.done && L.state !== 'idle';
+  ctl.hidden = false;
+  btn.innerHTML = L.done ? '<span aria-hidden="true">↺</span> Listen again' : '<span aria-hidden="true">♪</span> Listening…';
+  btn.disabled = active && !L.done;
+  pause.textContent = L.state === 'paused' ? 'Resume' : 'Pause';
+  pause.hidden = !L.tts || L.done;
+  L.panel.querySelector('[data-a=lstop]').hidden = L.done;
+  const mb = L.panel.querySelector('[data-a=lmusic]'); mb.textContent = 'Music ' + (Music.on ? 'on' : 'off'); mb.setAttribute('aria-pressed', Music.on);
+}
+const chapterCache = {}, chapterIndex = {}, chapterLoading = {};
+function fetchJSON(path) { return fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function prefetchChapter(b, n = 1) {
+  if (!b.audio) return Promise.resolve(null);
+  const key = b.audio;
+  if (!chapterIndex[key] && !chapterLoading[key]) chapterLoading[key] = fetchJSON(`audio/${key}.json`).then(j => { chapterIndex[key] = j; return j; }).catch(() => { delete chapterLoading[key]; });
+  const ck = `${key}-${n}`;
+  if (chapterCache[ck]) return Promise.resolve(chapterCache[ck]);
+  if (!chapterLoading[ck]) chapterLoading[ck] = fetchJSON(`audio/${ck}.json`).then(j => { chapterCache[ck] = j; return j; }).catch(() => { delete chapterLoading[ck]; return null; });
+  return chapterLoading[ck];
+}
+function chunkLines(b, content, n) {
+  const head = content ? (n === 1 ? `${b.title.replace(/\s*\(.*?\)\s*$/, '')}, by ${b.author}. ${content.title}.` : `${content.title}.`) : '';
+  const paras = content ? content.paras.map(String) : [b.intro || `${b.title}, by ${b.author}${b.year ? ', first published in ' + b.year : ''}. ${b.blurb}`];
+  const out = head ? [[head]] : [];
+  let cur = [], len = 0;
+  for (const p of paras) {
+    if (cur.length && len + p.length > 1400) { out.push(cur); cur = []; len = 0; }
+    cur.push(p.slice(0, 1900)); len += p.length;
+  }
+  if (cur.length) out.push(cur);
+  return out.slice(0, 90);
+}
+function chapterBlock(content, lines, n, source) {
+  return `<div class="ch">${content ? `<div class="label" style="margin:6px 0 8px">${esc(content.title)}${n === 1 || !content ? '' : ''} · text from ${esc(source || 'Project Gutenberg')}</div>` : ''}` +
+    lines.map((ps, i) => `<p data-l="c${n}-l${i}">${ps.map(esc).join('<br><br>')}</p>`).join('') + `</div>`;
+}
+const toLines = (lines, n, voice) => lines.map((ps, i) => ({text: ps.join('\n\n'), id: `c${n}-l${i}`, ...(voice ? {voice} : {})}));
+const SAY_ERR = {
+  no_gesture: 'The voice needs a fresh tap. Press Listen again.',
+  busy: 'Claude is using the microphone right now. Try again in a moment.',
+  rate_limited: 'Read-aloud is busy right now. Try again in a little while.',
+  not_granted: 'Read-aloud is turned off for this page. You can turn it back on in the page’s Permissions menu.',
+  unavailable: 'Read-aloud isn’t available to you right now, so read along while the music plays.',
+  upstream_error: 'The voice stopped unexpectedly. Press Listen to try again.',
+  invalid_argument: 'This text couldn’t be read aloud.'
+};
+function speakErr(L, e) {
+  if (listening !== L || e?.code === 'stopped') return;
+  const note = L.panel.querySelector('.lnote');
+  note.hidden = false; note.textContent = SAY_ERR[e?.code] || 'The voice couldn’t start. Press Listen to try again.';
+  if (e?.code === 'not_granted' || e?.code === 'unavailable') { L.reader.classList.add('plain'); return; }
+  Music.stop(); L.done = true; L.state = 'idle'; syncListen(L);
+}
+function startListening(b, panel) {
+  const n = b.audio ? +(panel.querySelector('[data-a=lchap]')?.value || 1) : 0;
+  const content = b.audio ? chapterCache[`${b.audio}-${n}`] || null : null;
+  const note = panel.querySelector('.lnote');
+  if (b.audio && !content) { note.hidden = false; note.textContent = 'Loading that chapter… press Listen again in a moment.'; prefetchChapter(b, n); return; }
+  stopListening();
+  const voice = panel.querySelector('[data-a=lvoice]')?.value || '';
+  const L = listening = {book: b, panel, reader: panel.querySelector('.reader'), state: 'starting', done: false, tts: ttsNow, cur: n, last: n, voice};
+  note.hidden = true;
+  const lines = chunkLines(b, content, n);
+  L.lastId = `c${n}-l${lines.length - 1}`;
+  L.reader.innerHTML = chapterBlock(content, lines, n, chapterIndex[b.audio]?.source);
+  L.reader.hidden = false;
+  Music.start(b.mood);
+  setSleep(L, +(panel.querySelector('[data-a=lsleep]')?.value || 0));
+  if (b.audio) prefetchChapter(b, n + 1);
+  const t = ttsNow;
+  if (!t) {
+    L.reader.classList.add('plain'); note.hidden = false;
+    note.textContent = STANDALONE ? 'Read along while the music plays.' : ttsReady ? 'Read-aloud isn’t available in this app or browser (it works in Chrome or Edge on a computer, signed in to claude.ai), so read along while the music plays.' : 'The voice is still loading. Press Listen again in a moment.';
+    L.state = 'speaking'; syncListen(L); return;
+  }
+  L.reader.classList.remove('plain');
+  L.spoke = Date.now();
+  syncListen(L);
+  t.speak(toLines(lines, n, voice), {rate: 0.95, language: 'en'}).catch(e => speakErr(L, e));
+}
+async function continueReading(L) {
+  const b = L.book, n = L.last + 1, idx = chapterIndex[b.audio];
+  if (!b.audio || !idx || n > idx.chapters.length || L.adding) return;
+  L.adding = true;
+  const content = await prefetchChapter(b, n);
+  L.adding = false;
+  if (listening !== L || !content || !L.tts) return;
+  const lines = chunkLines(b, content, n);
+  L.last = n; L.lastId = `c${n}-l${lines.length - 1}`;
+  L.reader.insertAdjacentHTML('beforeend', chapterBlock(content, lines, n, idx.source));
+  L.tts.add(toLines(lines, n, L.voice), {rate: 0.95, language: 'en'}).catch(e => speakErr(L, e));
+  prefetchChapter(b, n + 1);
+}
+function setSleep(L, min) {
+  clearTimeout(L.sleepT);
+  if (!min) return;
+  L.sleepT = setTimeout(() => {
+    if (listening !== L) return;
+    const note = L.panel.querySelector('.lnote');
+    stopListening(); L.done = true; L.state = 'idle'; syncListen(L);
+    if (note) { note.hidden = false; note.textContent = 'Sleep timer ended. Goodnight.'; }
+  }, min * 60000);
+}
+function stopListening() {
+  const L = listening; if (!L) return;
+  listening = null;
+  clearTimeout(L.sleepT);
+  Music.stop();
+  if (L.tts) Promise.resolve().then(() => L.tts.stop()).catch(() => {});
+}
+function listenAction(a, panel, target) {
+  const L = listening;
+  if (a === 'listen') { const b = detailOpen?.S.list[detailOpen.i]; if (b) startListening(b, panel); return; }
+  if (a === 'lchap') { const b = detailOpen?.S.list[detailOpen.i]; if (b) prefetchChapter(b, +target.value); return; }
+  if (a === 'lvoice') { setPref('voice', target.value); if (L) L.voice = target.value; return; }
+  if (a === 'lsleep') { if (L) setSleep(L, +target.value); return; }
+  if (a === 'lpause' && !L?.tts) return;
+  if (!L) return;
+  if (a === 'lpause' && L.tts) {
+    if (L.state === 'paused') { L.tts.resume().catch(() => {}); Music.resume(); } else { L.tts.pause().catch(() => {}); Music.pause(); }
+  } else if (a === 'lstop') {
+    stopListening(); L.done = true; L.state = 'idle'; syncListen(L);
+  } else if (a === 'lmusic') { Music.toggle(); syncListen(); }
+  else if (a === 'lvol') Music.setVolume(+target.value);
+}
+function fillChapters(panel, b) {
+  if (!b.audio) return;
+  const sel = panel.querySelector('[data-a=lchap]'); if (!sel) return;
+  const done = () => { if (chapterIndex[b.audio] && sel.options.length < chapterIndex[b.audio].chapters.length) { const v = sel.value; sel.innerHTML = chapterOptions(b); sel.value = v; } };
+  done(); prefetchChapter(b, 1).then(() => (chapterLoading[b.audio] || Promise.resolve()).then(done));
+}
+
+/* ---------- Find any book ---------- */
+function onShelf(title) {
+  const k = s => s.toLowerCase().replace(/\s*\(.*?\)\s*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  const t = k(title);
+  return allBooks().find(b => k(b.title) === t);
+}
+async function addToShelf(r, which) {
+  if (!dbRef || !isOwner) throw new Error('Only the owner of this library can add books to it.');
+  const ref = dbRef.doc('shelf/' + which);
+  const s = await ref.get();
+  const items = Array.isArray(s.data()?.items) ? s.data().items.slice() : [];
+  const genres = (r.genres || []).filter(g => GENRES.includes(g)).slice(0, 2);
+  const id = 'x-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  items.push({...buildBook(r), id, genres, blurb: String(r.blurb || '').slice(0, 400), mood: moodFor(genres), added_at: Date.now()});
+  await ref.set({items: items.slice(-300)});
+  return id;
+}
+async function removeFromShelf(id, which) {
+  const ref = dbRef.doc('shelf/' + which);
+  const s = await ref.get();
+  const items = (Array.isArray(s.data()?.items) ? s.data().items : []).filter(x => x.id !== id);
+  await ref.set({items});
+}
+const GENRES = ['Fiction', 'Nonfiction', 'Sci-Fi', 'Mystery & Thriller', 'Fantasy', 'Romance'];
+function findStep(box, keep = '') {
+  box.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="label">Beyond my shelves</div><h3 id="dlg-h">Find a book</h3>` +
+    `<p class="sub">Look up any book by title, author or subject${isOwner ? ', and add it to your Want to Read shelf' : ''}.</p>` +
+    `<input id="fq" type="search" placeholder="Search any book by title, author or subject…" autocomplete="off" aria-label="Search any book" value="${esc(keep)}">` +
+    `<p class="hint" id="fhint" aria-live="polite"></p><ul class="res" id="fres"></ul>`;
+  box.querySelector('.x').onclick = closeDlg;
+  const inp = box.querySelector('#fq'), hint = box.querySelector('#fhint'), list = box.querySelector('#fres');
+  let t = 0, results = [];
+  const run = async q => {
+    dlgOpen?.ctl?.abort();
+    const ctl = new AbortController(); if (dlgOpen) dlgOpen.ctl = ctl;
+    const sample = await getSample();
+    if (!sample) { hint.textContent = 'Book search needs Claude, which isn’t available on this page right now.'; return; }
+    hint.textContent = 'Searching…';
+    try {
+      const out = await sample.json(`Find up to 8 real, published books for this search: ${JSON.stringify(q)}. It may be a title, an author, a subject or a description. Reply with JSON only: {"books":[{"title":"","author":"","year":0,"pages":0,"genres":[],"blurb":""}]}. year is the first publication year; pages a typical page count (0 if unsure); genres one or two from exactly this list: Fiction, Nonfiction, Sci-Fi, Mystery & Thriller, Fantasy, Romance; blurb one neutral sentence on what the book is about, without spoilers. Best match first. Never invent books; return {"books":[]} if none match.`, {modelTier: 'quick', signal: ctl.signal});
+      if (ctl.signal.aborted) return;
+      results = (Array.isArray(out?.books) ? out.books : []).filter(b => b && b.title).slice(0, 8).map(b => ({
+        title: String(b.title).slice(0, 300), author: String(b.author || '').slice(0, 200), year: num(b.year, 0, 3000, 0), pages: num(b.pages, 0, 5000, 0),
+        genres: (Array.isArray(b.genres) ? b.genres : []).map(String).filter(g => GENRES.includes(g)).slice(0, 2), blurb: String(b.blurb || '').slice(0, 400)}));
+      hint.textContent = results.length ? '' : 'Nothing found — try another title, author or subject.';
+      list.innerHTML = results.map((r, i) => { const b = buildBook(r); return `<li><button type="button" data-k="${i}"><span class="thumb" style="background:${b.spine};--bd:${b.band}"></span><span class="rt"><b>${esc(r.title)}</b><span>${esc(r.author)}${r.year ? ' · ' + r.year : ''}${onShelf(r.title) ? ' · on my shelf' : ''}</span></span><span class="pick">View</span></button></li>`; }).join('');
+    } catch (e) {
+      if (ctl.signal.aborted) return;
+      hint.textContent = e?.code === 'rate_limited' ? 'Too many searches — try again in a moment.' : e?.code === 'not_granted' ? 'Book search isn’t available on this page.' : 'Search failed — please try again.';
+    }
+  };
+  inp.addEventListener('input', () => {
+    clearTimeout(t); const q = inp.value.trim();
+    if (q.length < 2) { dlgOpen?.ctl?.abort(); list.innerHTML = ''; hint.textContent = ''; return; }
+    t = setTimeout(() => run(q), 400);
+  });
+  list.addEventListener('click', e => { const k = e.target.closest('[data-k]')?.dataset.k; if (k != null) foundStep(box, results[+k], inp.value); });
+  setTimeout(() => inp.focus(), 60);
+  if (keep.trim().length >= 2) run(keep.trim());
+}
+function foundStep(box, r, q) {
+  const b = buildBook(r), mine = onShelf(r.title);
+  const meta = [r.year || '', r.pages ? r.pages + ' pages' : ''].filter(Boolean).join(' · ');
+  box.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="label">Found</div><h3 id="dlg-h">${esc(r.title)}</h3>` +
+    `<div class="row2" style="margin-top:12px">${miniCover(b)}<div style="flex:1"><p class="sub" style="margin:0 0 6px">${esc(r.author)}</p>` +
+    (meta ? `<p class="label" style="margin:0 0 10px">${esc(meta)}</p>` : '') +
+    (r.genres.length ? `<div class="chips">${r.genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : '') +
+    `<p style="margin:0;font-size:15.5px">${esc(r.blurb)}</p></div></div>` +
+    `<p class="hint">Details are looked up by Claude and may not match every edition.</p><p class="err" id="ferr" role="alert"></p>` +
+    `<div class="acts"><button type="button" id="fback">Back</button>` +
+    (mine ? `<button type="button" class="primary" id="fshow">Show it on my shelf</button>`
+      : isOwner && dbRef ? `<button type="button" id="fadd-read">Add to Read</button><button type="button" class="primary" id="fadd-want">Add to Want to Read</button>`
+      : `<button type="button" class="primary" id="frec">Recommend it to me</button>`) + `</div>`;
+  box.querySelector('.x').onclick = closeDlg;
+  box.querySelector('#fback').onclick = () => findStep(box, q);
+  box.querySelector('#fshow')?.addEventListener('click', () => { closeDlg(); setTimeout(() => openBook(mine.id), 460); });
+  box.querySelector('#frec')?.addEventListener('click', () => detailsStep(box, r, ''));
+  for (const which of ['read', 'want']) {
+    const add = box.querySelector('#fadd-' + which);
+    add?.addEventListener('click', async () => {
+      const label = add.textContent;
+      box.querySelectorAll('.acts button').forEach(x => x.disabled = true); add.textContent = 'Shelving…';
+      try {
+        await shelveFound(r, which);
+        closeDlg();
+        (which === 'want' ? $('#want-section') : $('#main-shelf')).scrollIntoView({block: 'center', behavior: 'smooth'});
+      } catch (e) { box.querySelector('#ferr').textContent = e.message || 'Could not add it just now — please try again.'; box.querySelectorAll('.acts button').forEach(x => x.disabled = false); add.textContent = label; }
+    });
+  }
+}
+
+
+/* ---------- Owner details (meta), custom shelves, stats ---------- */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ARTIFACT_URL = 'https://claude.ai/artifact/G47F7S7sKGbfARKxwMhM7f';
+const fmtMonth = v => { const m = /^(\d{4})-(\d{2})$/.exec(v || ''); return m && +m[2] >= 1 && +m[2] <= 12 ? MONTHS[+m[2] - 1] + ' ' + m[1] : ''; };
+function withMeta(b) {
+  const m = META.books[b.id] || {};
+  const o = {...b, home: b.home || b.shelf || 'read'};
+  o.shelf = ['read', 'want', 'reading'].includes(m.shelf) ? m.shelf : (b.shelf || 'read');
+  if (m.rating) o.rating = Math.round(num(m.rating, 0, 5, 0));
+  o.finishedRaw = /^\d{4}-\d{2}$/.test(m.finished || '') ? m.finished : '';
+  if (o.finishedRaw) o.finished = fmtMonth(o.finishedRaw);
+  o.note = m.note ? String(m.note).slice(0, 600) : '';
+  o.progress = Math.round(num(m.progress, 0, 100, 0));
+  if (m.cover && /^[A-Za-z0-9_-]{4,100}$/.test(m.cover)) {
+    o.cover = '/_blob/' + m.cover; o.ownCover = true;
+    o.spine = hexOk(m.spine, o.spine); o.band = hexOk(m.band, o.band); o.ink = hexOk(m.ink, o.ink);
+  }
+  return o;
+}
+function readMeta(d) {
+  d = d || {};
+  const books = {};
+  if (d.books && typeof d.books === 'object') for (const [k, v] of Object.entries(d.books)) if (/^[a-z0-9-]{1,60}$/i.test(k) && v && typeof v === 'object') books[k] = v;
+  const custom = (Array.isArray(d.custom) ? d.custom : []).filter(c => c && typeof c.name === 'string').slice(0, 12)
+    .map(c => ({name: c.name.slice(0, 40), ids: (Array.isArray(c.ids) ? c.ids : []).map(String).slice(0, 300)}));
+  return {books, goal: Math.round(num(d.goal, 0, 1000, 0)), custom};
+}
+function refresh() { if (detailOpen) pendingApply = true; else apply(); }
+let metaQ = Promise.resolve();
+function writeMeta(mut) {
+  const p = metaQ.then(async () => {
+    if (!dbRef || !isOwner) throw new Error('Only the owner of this library can change it.');
+    const ref = dbRef.doc('shelf/meta');
+    const s = await ref.get();
+    const d = JSON.parse(JSON.stringify(s.data() || {}));
+    d.books = d.books && typeof d.books === 'object' ? d.books : {};
+    d.custom = Array.isArray(d.custom) ? d.custom : [];
+    mut(d);
+    await ref.set(d);
+  });
+  metaQ = p.catch(() => {});
+  return p;
+}
+const hsl = hex => {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+};
+function sortList(list) {
+  if (!sortBy) return list;
+  const last = s => (s.split(/\s+/).pop() || '').toLowerCase();
+  const key = {
+    colour: b => { const [h, s, l] = hsl(b.spine); return s < 0.14 ? 1000 + (1 - l) * 100 : h; },
+    author: b => last(b.author) + ' ' + b.title.toLowerCase(),
+    title: b => b.title.toLowerCase().replace(/^(the|a|an) /, ''),
+    year: b => b.year || 9999,
+    height: b => -b.height,
+  }[sortBy];
+  if (!key) return list;
+  return list.slice().sort((x, y) => { const p = key(x), q = key(y); return p < q ? -1 : p > q ? 1 : 0; });
+}
+function renderCustom(f) {
+  const box = $('#custom-shelves');
+  const names = META.custom.map(c => c.name).join('\n');
+  if (box.dataset.names !== names) {
+    box.dataset.names = names;
+    customShelves = [];
+    box.innerHTML = META.custom.map((c, k) => `<section class="cshelf" data-k="${k}" aria-label="${esc(c.name)}"><div class="section-h"><h2>${esc(c.name)}</h2><span class="label" data-cc></span>` +
+      (isOwner ? `<button type="button" class="linkish" data-cdel="${k}">Delete shelf</button>` : '') + `</div><div class="shelf"></div></section>`).join('');
+    customShelves = [...box.querySelectorAll('.cshelf')].map(sec => makeShelf(sec.querySelector('.shelf')));
+  }
+  META.custom.forEach((c, k) => {
+    const S = customShelves[k], sec = box.children[k]; if (!S || !sec) return;
+    const list = f.filter(b => c.ids.includes(b.id));
+    sec.hidden = !list.length;
+    sec.querySelector('[data-cc]').textContent = list.length + (list.length === 1 ? ' book' : ' books');
+    S.set(list, wantJust);
+  });
+}
+$('#custom-shelves').addEventListener('click', e => {
+  const btn = e.target.closest('[data-cdel]'); if (!btn) return;
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Click again to delete this shelf'; setTimeout(() => { btn.dataset.sure = ''; btn.textContent = 'Delete shelf'; }, 4000); return; }
+  const name = META.custom[+btn.dataset.cdel]?.name;
+  writeMeta(d => { d.custom = d.custom.filter(c => c.name !== name); }).catch(() => {});
+});
+function renderStats(base) {
+  const read = base.filter(b => b.shelf === 'read'), want = base.filter(b => b.shelf === 'want'), reading = base.filter(b => b.shelf === 'reading');
+  const year = new Date().getFullYear();
+  const done = base.filter(b => (b.finishedRaw || '').startsWith(year + '-')).length;
+  const pages = read.reduce((s, b) => s + (num(b.pages, 0, 5000, 0)), 0);
+  const g = {}, dec = {};
+  read.forEach(b => {
+    b.genres.forEach(x => g[x] = (g[x] || 0) + 1);
+    const d = !b.year ? 'Unknown' : b.year < 1900 ? 'Before 1900' : Math.floor(b.year / 10) * 10 + 's';
+    dec[d] = (dec[d] || 0) + 1;
+  });
+  const bars = (obj, order) => {
+    const ent = Object.entries(obj).sort(order), mx = Math.max(1, ...ent.map(e => e[1]));
+    return ent.map(([k, v]) => `<div class="brow"><span>${esc(k)}</span><span class="btrack"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></span><b>${v}</b></div>`).join('');
+  };
+  const goal = META.goal;
+  const goalHTML = goal
+    ? `<div class="goal"><div class="label">${year} reading goal</div><p class="gnum"><b>${done}</b> of ${goal} books</p><div class="pbar big"><i style="width:${Math.min(100, done / goal * 100).toFixed(1)}%"></i></div>` +
+      (done ? '' : `<p class="hint">Books count toward the goal once they have a finished date in ${year}.</p>`) + `</div>`
+    : '';
+  const ownGoal = isOwner && dbRef ? `<div class="setgoal"><label><span class="label">${goal ? 'Change' : 'Set'} my ${year} goal</span><input type="number" id="goalin" min="1" max="1000" value="${goal || ''}" placeholder="e.g. 24"></label><button type="button" id="goalbtn">Save goal</button></div>` : '';
+  $('#stats').innerHTML = `<div class="section-h"><h2>My reading</h2></div>` +
+    `<div class="figs"><div><b>${read.length}</b><span>books read</span></div><div><b>${pages.toLocaleString()}</b><span>pages read</span></div><div><b>${reading.length}</b><span>reading now</span></div><div><b>${want.length}</b><span>want to read</span></div></div>` +
+    `<div class="sgrid"><div>${goalHTML}${ownGoal}</div><div><div class="label">Read, by genre</div>${bars(g, (a, b) => b[1] - a[1])}</div>` +
+    `<div><div class="label">Read, by when it was written</div>${bars(dec, (a, b) => a[0].localeCompare(b[0]))}</div></div>`;
+}
+$('#stats').addEventListener('click', e => {
+  if (e.target.id !== 'goalbtn') return;
+  const v = Math.round(num($('#goalin').value, 0, 1000, 0));
+  e.target.disabled = true;
+  writeMeta(d => { d.goal = v; }).catch(() => {}).finally(() => { e.target.disabled = false; });
+});
+
+/* ---------- Sorting, night room ---------- */
+$('#sort').value = sortBy;
+$('#sort').addEventListener('change', e => { sortBy = e.target.value; setPref('sort', sortBy); apply(); });
+function setNight(on) {
+  document.documentElement.classList.toggle('night', on);
+  $('#lamp').setAttribute('aria-pressed', on);
+  $('#lamp').setAttribute('aria-label', on ? 'Turn the lights back on' : 'Dim the lights for night reading');
+  setPref('night', on ? '1' : '');
+}
+setNight(pref('night', '') === '1');
+$('#lamp').addEventListener('click', () => setNight(!document.documentElement.classList.contains('night')));
+
+/* ---------- Reactions & votes ---------- */
+const myName = () => pref('name', '');
+function aggregateReactions(docs) {
+  REACT = {}; REACT_DOCS = {};
+  for (const d of docs) {
+    const data = d.data() || {}; REACT_DOCS[d.id] = data;
+    const name = String(data.name || 'A reader').slice(0, 40);
+    const items = data.items && typeof data.items === 'object' ? data.items : {};
+    for (const [bid, it] of Object.entries(items)) {
+      if (!it || typeof it !== 'object') continue;
+      const r = REACT[bid] || (REACT[bid] = {loves: 0, notes: []});
+      if (it.love) r.loves++;
+      if (it.note) r.notes.push({uid: d.id, name, note: String(it.note).slice(0, 200), at: num(it.at, 0, 1e14, 0)});
+    }
+  }
+  Object.values(REACT).forEach(r => r.notes.sort((a, b) => b.at - a.at));
+  refreshSocial();
+}
+function notesHTML(b) {
+  const r = REACT[b.id] || {loves: 0, notes: []};
+  return r.notes.map(n => `<blockquote><p>${esc(n.note)}</p><cite>${esc(n.name)}${isOwner ? ` · <button type="button" class="linkish" data-s="rm" data-u="${esc(n.uid)}">Remove</button>` : ''}</cite></blockquote>`).join('') || '<p class="hint">No notes yet. Be the first.</p>';
+}
+const socialCount = b => { const r = REACT[b.id] || {loves: 0, notes: []}; return `♥ ${r.loves} · ${r.notes.length} note${r.notes.length === 1 ? '' : 's'}`; };
+function socialHTML(b) {
+  if (b.recommender || STANDALONE) return '';
+  const mine = (uid && REACT_DOCS[uid]?.items?.[b.id]) || {};
+  return `<details class="dsec soc"><summary>Readers’ notes <span class="label" data-scount>${socialCount(b)}</span></summary><div class="notes">${notesHTML(b)}</div>` +
+    (dbRef && uid ? `<div class="sform"><button type="button" class="heart" data-s="love" aria-pressed="${!!mine.love}">♥ ${mine.love ? 'Loved' : 'Love this'}</button>` +
+      `<input type="text" maxlength="40" placeholder="Your name" data-s="name" value="${esc(myName())}" aria-label="Your name">` +
+      `<textarea rows="2" maxlength="200" placeholder="Leave a short note about this book" data-s="note" aria-label="Your note">${esc(mine.note || '')}</textarea>` +
+      `<button type="button" data-s="post">Post note</button><span class="label smsg" aria-live="polite"></span></div>`
+      : '<p class="hint">Sign in to claude.ai to leave a note or a heart.</p>') + `</details>`;
+}
+function refreshSocial() {
+  const st = detailOpen; if (!st) return;
+  const b = st.S.list[st.i]; if (!b) return;
+  const soc = st.wrap.querySelector('.soc'); if (!soc) return;
+  soc.querySelector('.notes').innerHTML = notesHTML(b);
+  soc.querySelector('[data-scount]').textContent = socialCount(b);
+  const mine = (uid && REACT_DOCS[uid]?.items?.[b.id]) || {};
+  const h = soc.querySelector('[data-s=love]'); if (h) { h.setAttribute('aria-pressed', !!mine.love); h.textContent = '♥ ' + (mine.love ? 'Loved' : 'Love this'); }
+}
+async function writeReaction(bid, patch, name) {
+  const ref = dbRef.doc('reactions/' + uid);
+  const s = await ref.get();
+  const d = JSON.parse(JSON.stringify(s.data() || {}));
+  d.items = d.items && typeof d.items === 'object' ? d.items : {};
+  const cur = {...(d.items[bid] || {}), ...patch, at: Date.now()};
+  if (!cur.love && !cur.note) delete d.items[bid]; else d.items[bid] = cur;
+  if (name !== undefined) d.name = name;
+  await ref.set(d);
+}
+async function removeNote(u, bid) {
+  const ref = dbRef.doc('reactions/' + u);
+  const s = await ref.get();
+  const d = JSON.parse(JSON.stringify(s.data() || {}));
+  if (d.items?.[bid]) { delete d.items[bid].note; if (!d.items[bid].love) delete d.items[bid]; }
+  await ref.set(d);
+}
+const contribErr = e => e?.code === 'invalid_argument' ? 'Only people the owner shares this page with as Contributors can do this.' : 'Could not save just now. Please try again.';
+let voteQ = false;
+async function castVote(bid) {
+  if (!dbRef || !uid || voteQ) return;
+  voteQ = true;
+  try { if (myVote === bid) await dbRef.doc('votes/' + uid).delete(); else await dbRef.doc('votes/' + uid).set({book: bid, at: Date.now()}); }
+  catch (e) { $('#vmsg').textContent = contribErr(e); }
+  voteQ = false;
+}
+function renderVotes() {
+  const sec = $('#votes-section');
+  const want = lastWant;
+  if (!want.length || STANDALONE) { sec.hidden = true; return; }
+  sec.hidden = false;
+  const ranked = want.map((b, i) => [b, VOTES[b.id] || 0, i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).slice(0, 5);
+  const total = Object.values(VOTES).reduce((s, v) => s + v, 0), mx = Math.max(1, ...ranked.map(r => r[1]));
+  sec.innerHTML = `<div class="section-h"><h2>What should I read next?</h2><span class="label">${total} vote${total === 1 ? '' : 's'}</span></div>` +
+    `<p class="hint center">${dbRef && uid ? 'Vote for one book from my Want to Read shelf. Tap your vote again to take it back.' : 'Sign in to claude.ai to vote.'}</p>` +
+    `<ol class="vlist">${ranked.map(([b, v], k) => `<li><span class="thumb" style="background:${b.spine};--bd:${b.band}"></span>` +
+      `<button type="button" class="vt" data-vopen="${esc(b.id)}">${esc(b.title.replace(/\s*\(.*?\)\s*$/, ''))}</button>` +
+      `<span class="btrack"><i style="width:${(v / mx * 100).toFixed(1)}%"></i></span><b>${v}</b>` +
+      (dbRef && uid ? `<button type="button" class="vbtn" data-vote="${esc(b.id)}" aria-pressed="${myVote === b.id}">${myVote === b.id ? '✓ My vote' : 'Vote'}</button>` : '') +
+      (isOwner && k === 0 && v > 0 ? `<button type="button" class="vbtn" data-vstart="${esc(b.id)}">Start reading</button>` : '') + `</li>`).join('')}</ol><p class="err center" id="vmsg" role="alert"></p>`;
+}
+$('#votes-section').addEventListener('click', e => {
+  const v = e.target.closest('[data-vote]'); if (v) return castVote(v.dataset.vote);
+  const o = e.target.closest('[data-vopen]'); if (o) return openBook(o.dataset.vopen);
+  const s = e.target.closest('[data-vstart]');
+  if (s) { s.disabled = true; writeMeta(d => { d.books[s.dataset.vstart] = {...(d.books[s.dataset.vstart] || {}), shelf: 'reading', progress: 0}; }).catch(() => { s.disabled = false; }); }
+});
+
+/* ---------- Discussion questions & quiz ---------- */
+const QZ = {};
+function quizHTML(b) {
+  if (STANDALONE) return '';
+  return `<details class="dsec qz"><summary>Discussion questions &amp; quiz</summary><div class="qbody"><p class="hint">Claude will write questions for this book when you open this.</p></div></details>`;
+}
+async function loadQuiz(b, body) {
+  if (QZ[b.id]) return renderQuiz(QZ[b.id], body);
+  const sample = await getSample();
+  if (!sample) { body.innerHTML = '<p class="hint">Questions need Claude, which isn’t available on this page right now.</p>'; return; }
+  body.innerHTML = '<p class="hint">Writing questions…</p>';
+  try {
+    const out = await sample.json(`For the book ${JSON.stringify(b.title)} by ${JSON.stringify(b.author)}${b.year ? ' (' + b.year + ')' : ''}. Description: ${JSON.stringify(b.blurb)}. Write discussion material for readers who have finished it. Reply with JSON only: {"questions":["..."],"quiz":[{"q":"...","options":["...","...","...","..."],"answer":0,"why":"..."}]}. questions: 4 open-ended, thoughtful questions, one sentence each, suitable for a book club or for reading with children. quiz: 3 multiple-choice questions about the story's characters, places and events, 4 options each with exactly one correct, answer is the index of the correct option, why is one short sentence. Do not quote passages from the book. If you do not know the book well, base everything on the description and keep the quiz general.`, {modelTier: 'default'});
+    const qs = (Array.isArray(out?.questions) ? out.questions : []).map(String).filter(Boolean).slice(0, 6);
+    const quiz = (Array.isArray(out?.quiz) ? out.quiz : []).filter(x => x && Array.isArray(x.options) && x.options.length >= 2).slice(0, 5)
+      .map(x => ({q: String(x.q || ''), options: x.options.slice(0, 5).map(String), answer: Math.round(num(x.answer, 0, 4, 0)), why: String(x.why || '')}))
+      .filter(x => x.answer < x.options.length);
+    if (!qs.length && !quiz.length) throw new Error('empty');
+    QZ[b.id] = {qs, quiz};
+    renderQuiz(QZ[b.id], body);
+  } catch (e) {
+    body.innerHTML = `<p class="hint">${e?.code === 'rate_limited' ? 'Claude is busy right now. Close and reopen this in a moment.' : 'Couldn’t write questions just now. Close and reopen this to try again.'}</p>`;
+    body.closest('details').dataset.loaded = '';
+  }
+}
+function renderQuiz(d, body) {
+  body.innerHTML = (d.qs.length ? `<div class="label">To talk about</div><ol class="qs">${d.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : '') +
+    (d.quiz.length ? `<div class="label">Quick quiz</div>${d.quiz.map((x, i) => `<div class="qi" data-i="${i}"><p>${esc(x.q)}</p><div class="qo">${x.options.map((o, k) => `<button type="button" data-q="ans" data-i="${i}" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="why" hidden></p></div>`).join('')}` : '') +
+    `<p class="hint">Written by Claude, so double-check anything that matters.</p>`;
+}
+
+/* ---------- Owner editing in the book view ---------- */
+function ownerHTML(b) {
+  if (!isOwner || !dbRef || b.recommender) return '';
+  return `<details class="dsec own"><summary>Edit my details</summary><div class="obody">` +
+    `<div class="seg" role="group" aria-label="Shelf">${[['read', 'Read'], ['reading', 'Currently reading'], ['want', 'Want to read']].map(([v, n]) => `<button type="button" data-o="shelf" data-v="${v}" aria-pressed="${b.shelf === v}">${n}</button>`).join('')}</div>` +
+    `<label class="prow"${b.shelf === 'reading' ? '' : ' hidden'}><span class="label">Progress</span><input type="range" min="0" max="100" step="5" value="${b.progress}" data-o="progress" aria-label="Reading progress"><output>${b.progress}%</output></label>` +
+    `<div class="orow"><span class="label">My rating</span><span class="rate" role="group" aria-label="My rating">${[1, 2, 3, 4, 5].map(k => `<button type="button" data-o="rating" data-v="${k}" aria-label="${k} star${k > 1 ? 's' : ''}" aria-pressed="${b.rating >= k}">★</button>`).join('')}</span></div>` +
+    `<label class="orow"><span class="label">Finished</span><input type="month" data-o="finished" value="${esc(b.finishedRaw || '')}"></label>` +
+    `<label class="ocol"><span class="label">My note</span><textarea rows="3" maxlength="600" data-o="note">${esc(b.note)}</textarea></label>` +
+    `<div class="ocol"><span class="label">My shelves</span><div class="chks">${META.custom.map((c, k) => `<label class="chk"><input type="checkbox" data-o="custom" data-v="${k}"${c.ids.includes(b.id) ? ' checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>` +
+    `<span class="newcs"><input type="text" maxlength="40" placeholder="New shelf, e.g. Childhood favourites" data-o="newname" aria-label="New shelf name"><button type="button" data-o="newshelf">Add shelf</button></span></div>` +
+    (assetsRef ? `<div class="orow"><span class="label">Cover photo</span><label class="filebtn">${b.ownCover ? 'Replace photo' : 'Upload a photo'}<input type="file" accept="image/*" data-o="cover"></label>${b.ownCover ? '<button type="button" data-o="uncover">Remove photo</button>' : ''}</div>` : '') +
+    `<div class="orow"><button type="button" class="primary" data-o="save">Save</button><span class="label osave" aria-live="polite"></span></div></div></details>`;
+}
+function paletteFromCanvas(c) {
+  const w = 80, h = Math.max(1, Math.round(80 * c.height / c.width));
+  const t = document.createElement('canvas'); t.width = w; t.height = h;
+  const x = t.getContext('2d'); x.drawImage(c, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data, ew = Math.max(1, Math.round(w * 0.06));
+  let r = 0, g = 0, bl = 0, n = 0, best = null, bs = -1;
+  const lum = (R, G, B) => (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const i = (yy * w + xx) * 4, R = px[i], G = px[i + 1], B = px[i + 2];
+    if (xx < ew) { r += R; g += G; bl += B; n++; }
+    const L = lum(R, G, B);
+    if (L > 0.25 && L < 0.75) { const mx = Math.max(R, G, B) / 255, mn = Math.min(R, G, B) / 255, sat = mx - mn; if (sat > bs) { bs = sat; best = [R, G, B]; } }
+  }
+  const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const sp = [r / n, g / n, bl / n];
+  return {spine: hex(sp), band: hex(best || sp), ink: lum(...sp) > 0.55 ? '#241f19' : '#faf7f0'};
+}
+async function uploadCover(file, b) {
+  if (!assetsRef) throw new Error('Uploading isn’t available here.');
+  const bmp = await createImageBitmap(file);
+  const h = Math.min(720, bmp.height), w = Math.round(bmp.width * h / bmp.height);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  const pal = paletteFromCanvas(c);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+  const up = await assetsRef.upload(blob);
+  await writeMeta(d => { d.books[b.id] = {...(d.books[b.id] || {}), cover: up.id, ...pal}; });
+}
+
+/* ---------- Book view actions ---------- */
+function detailClick(e, b, wrap) {
+  const t = e.target;
+  const q = t.closest('[data-q=ans]');
+  if (q) {
+    const item = QZ[b.id]?.quiz[+q.dataset.i]; if (!item) return true;
+    const box = q.closest('.qi'), k = +q.dataset.k;
+    box.querySelectorAll('button').forEach((x, j) => { x.disabled = true; x.classList.toggle('right', j === item.answer); x.classList.toggle('wrong', j === k && k !== item.answer); });
+    const why = box.querySelector('.why'); why.hidden = false; why.textContent = (k === item.answer ? 'Right! ' : 'Not quite. ') + item.why;
+    return true;
+  }
+  const s = t.closest('[data-s]');
+  if (s) {
+    const soc = wrap.querySelector('.soc'), msg = soc.querySelector('.smsg');
+    const name = (soc.querySelector('[data-s=name]')?.value || '').trim().slice(0, 40);
+    if (s.dataset.s === 'love') {
+      const mine = REACT_DOCS[uid]?.items?.[b.id] || {};
+      writeReaction(b.id, {love: !mine.love}, name || undefined).catch(err => { msg.textContent = contribErr(err); });
+    } else if (s.dataset.s === 'post') {
+      const note = soc.querySelector('[data-s=note]').value.trim().slice(0, 200);
+      if (!name) { msg.textContent = 'Add your name first.'; return true; }
+      setPref('name', name); s.disabled = true; msg.textContent = 'Posting…';
+      writeReaction(b.id, {note}, name).then(() => { msg.textContent = note ? 'Posted.' : 'Note removed.'; }, err => { msg.textContent = contribErr(err); }).finally(() => { s.disabled = false; });
+    } else if (s.dataset.s === 'rm') {
+      removeNote(s.dataset.u, b.id).catch(() => { msg.textContent = 'Could not remove it just now.'; });
+    }
+    return true;
+  }
+  const o = t.closest('[data-o]');
+  if (o && o.tagName === 'BUTTON') {
+    const own = wrap.querySelector('.own'), msg = own.querySelector('.osave');
+    const kind = o.dataset.o;
+    if (kind === 'shelf') {
+      own.querySelectorAll('[data-o=shelf]').forEach(x => x.setAttribute('aria-pressed', x === o));
+      own.querySelector('.prow').hidden = o.dataset.v !== 'reading';
+    } else if (kind === 'rating') {
+      const v = +o.dataset.v, cur = own.querySelectorAll('[data-o=rating][aria-pressed=true]').length;
+      const nv = v === cur ? 0 : v;
+      own.querySelectorAll('[data-o=rating]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.v <= nv));
+    } else if (kind === 'newshelf') {
+      const inp = own.querySelector('[data-o=newname]'), name = inp.value.trim().slice(0, 40);
+      if (!name) return true;
+      if (META.custom.some(c => c.name.toLowerCase() === name.toLowerCase())) { msg.textContent = 'You already have a shelf with that name.'; return true; }
+      if (META.custom.length >= 12) { msg.textContent = 'You can have up to 12 shelves.'; return true; }
+      const k = META.custom.length;
+      writeMeta(d => { d.custom.push({name, ids: [b.id]}); }).then(() => {
+        own.querySelector('.chks').insertAdjacentHTML('beforeend', `<label class="chk"><input type="checkbox" data-o="custom" data-v="${k}" checked> ${esc(name)}</label>`);
+        inp.value = ''; msg.textContent = `Added to “${name}”.`;
+      }, err => { msg.textContent = err.message || 'Could not add the shelf.'; });
+    } else if (kind === 'uncover') {
+      writeMeta(d => { const m = d.books[b.id] || {}; delete m.cover; delete m.spine; delete m.band; delete m.ink; d.books[b.id] = m; })
+        .then(() => { msg.textContent = 'Photo removed. You’ll see it when you close this book.'; }, () => { msg.textContent = 'Could not remove it just now.'; });
+    } else if (kind === 'save') {
+      const shelf = own.querySelector('[data-o=shelf][aria-pressed=true]')?.dataset.v || b.shelf;
+      const rating = own.querySelectorAll('[data-o=rating][aria-pressed=true]').length;
+      const progress = +own.querySelector('[data-o=progress]').value;
+      const finished = own.querySelector('[data-o=finished]').value;
+      const note = own.querySelector('[data-o=note]').value.trim().slice(0, 600);
+      const checks = [...own.querySelectorAll('[data-o=custom]')].map(x => [+x.dataset.v, x.checked]);
+      o.disabled = true; msg.textContent = 'Saving…';
+      writeMeta(d => {
+        const cur = d.books[b.id] || {};
+        d.books[b.id] = {...cur, shelf, rating, progress, finished: /^\d{4}-\d{2}$/.test(finished) ? finished : '', note};
+        for (const [k, on] of checks) { const c = d.custom[k]; if (!c) continue; c.ids = (c.ids || []).filter(x => x !== b.id); if (on) c.ids.push(b.id); }
+      }).then(() => { msg.textContent = 'Saved. You’ll see it on the shelf when you close this book.'; }, err => { msg.textContent = err.message || 'Could not save just now.'; }).finally(() => { o.disabled = false; });
+    }
+    return true;
+  }
+  const a = t.closest('[data-a]')?.dataset.a;
+  if (a === 'vote') { castVote(b.id).then(() => { const v = wrap.querySelector('[data-a=vote]'); if (v) { v.setAttribute('aria-pressed', myVote === b.id); v.textContent = myVote === b.id ? '✓ Voted as my next read' : 'Vote as my next read'; } }); return true; }
+  if (a === 'copylink') {
+    const url = `${STANDALONE ? location.href.split('#')[0] : ARTIFACT_URL}#book-${b.id}`, btn = t.closest('[data-a]');
+    const fallback = () => { btn.insertAdjacentHTML('afterend', `<input class="linkbox" readonly value="${esc(url)}" aria-label="Link to this book">`); btn.remove(); wrap.querySelector('.linkbox')?.select(); };
+    try { navigator.clipboard.writeText(url).then(() => { btn.textContent = 'Link copied'; }, fallback); } catch (err) { fallback(); }
+    return true;
+  }
+  return false;
+}
+function detailChange(e, b, wrap) {
+  const t = e.target, a = t.dataset.a, o = t.dataset.o;
+  if (['lchap', 'lvoice', 'lsleep'].includes(a)) { listenAction(a, wrap.querySelector('.dpanel'), t); return; }
+  if (o === 'progress') { t.nextElementSibling.textContent = t.value + '%'; return; }
+  if (o === 'cover' && t.files?.[0]) {
+    const msg = wrap.querySelector('.own .osave'); msg.textContent = 'Uploading…';
+    uploadCover(t.files[0], b).then(() => { msg.textContent = 'Photo saved. You’ll see it when you close this book.'; }, err => { msg.textContent = err?.message || 'Could not upload that photo.'; });
+  }
+}
+function wireDetail(wrap, b) {
+  wrap.addEventListener('change', e => detailChange(e, b, wrap));
+  wrap.querySelector('.dpanel').addEventListener('input', e => { if (e.target.dataset.o === 'progress') detailChange(e, b, wrap); });
+  const qz = wrap.querySelector('.qz');
+  qz?.addEventListener('toggle', () => { if (qz.open && !qz.dataset.loaded) { qz.dataset.loaded = '1'; loadQuiz(b, qz.querySelector('.qbody')); } });
+  fillChapters(wrap.querySelector('.dpanel'), b);
+}
+
+/* ---------- Links to one book ---------- */
+function openFromHash() {
+  const m = /^#book-([a-z0-9-]{1,60})$/i.exec(location.hash);
+  if (!m) return;
+  const cur = detailOpen && detailOpen.S.list[detailOpen.i];
+  if (cur && cur.id === m[1]) return;
+  if (!allBooks().some(b => b.id === m[1])) { pendingHash = m[1]; return; }
+  pendingHash = null;
+  openBook(m[1]);
+}
+addEventListener('hashchange', openFromHash);
+setTimeout(openFromHash, 700);
+
+$('#rec-open').addEventListener('click', () => openDlg());
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
