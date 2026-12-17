@@ -84,6 +84,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .ocards{display:flex;gap:12px;overflow-x:auto;padding:10px 2px 6px}
 .ocard{flex:none;width:260px;display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:12px;background:color-mix(in oklab,var(--card) 75%,transparent)}
 .oc-cover{flex:none;border:0;padding:0;background:none;cursor:pointer}
+.olc{object-fit:cover;padding:0;background:var(--card)}
 .ocard .mini{width:58px;height:84px;padding:8px 5px}.ocard .mini .tt{font-size:10px}.ocard .mini .ta{font-size:8px}
 .oc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .oc-t b{font:500 17px/1.15 var(--font-display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -158,6 +159,7 @@ main{position:relative;z-index:10}
 @keyframes gap-in{from{width:0}to{width:var(--w)}}
 @keyframes shelve-in{0%{opacity:0;transform:translateX(160px) translateZ(120px) rotateY(-38deg) rotate(6deg)}55%{opacity:1;transform:translateX(-6px) translateZ(60px) rotateY(-8deg) rotate(-1deg)}100%{opacity:1;transform:rotateY(var(--ry,0deg)) rotateZ(var(--lean)) translateZ(var(--depth))}}
 .section-h{display:flex;align-items:baseline;justify-content:center;gap:14px;padding:8px 24px 0}
+.section-h[hidden]{display:none}
 .section-h h2{margin:0;font:italic 300 30px/1.1 var(--font-display)}
 </style>
 <main>
@@ -167,7 +169,7 @@ main{position:relative;z-index:10}
   </section>
   <div class="section-h" id="read-h" hidden><h2>Read</h2></div>
   <section class="shelf" id="main-shelf" aria-label="My bookshelf"></section>
-  <div class="empty" id="empty" hidden>No books match</div>
+  <div class="empty" id="empty" hidden>No books on my shelves match</div>
   <section id="want-section" aria-label="Books I want to read">
     <div class="section-h"><h2>Want to read</h2><span class="label" id="want-count"></span></div>
     <div class="shelf" id="want-shelf"></div>
@@ -417,7 +419,7 @@ function norm(b) {
     title: String(b.title || 'Untitled').slice(0, 300),
     author: String(b.author || '').slice(0, 200),
     genres: Array.isArray(b.genres) ? b.genres.map(String) : [],
-    cover: typeof b.cover === 'string' && /^covers\/[a-z0-9-]+\.jpg$/.test(b.cover) ? b.cover : '',
+    cover: typeof b.cover === 'string' && (/^covers\/[a-z0-9-]+\.jpg$/.test(b.cover) || /^https:\/\/covers\.openlibrary\.org\/b\/id\/\d+-[SML]\.jpg$/.test(b.cover)) ? b.cover : '',
     year: num(b.year, 0, 3000, 0), rating: num(b.rating, 0, 5, 0),
     binding, finish: ['cloth','gloss','matte'].includes(b.finish) ? b.finish : 'matte',
     spine: hexOk(b.spine, '#584f46'), band: hexOk(b.band, '#9a7a52'), ink: hexOk(b.ink, '#faf7f0'),
@@ -609,7 +611,7 @@ function openDetail(S, i, el) {
     (b.note ? `<blockquote class="mynote"><p>${esc(b.note)}</p><cite>My note</cite></blockquote>` : '') +
     (b.shelf === 'want' && !b.recommender && dbRef && uid ? `<p><button type="button" class="votebtn" data-a="vote" aria-pressed="${myVote === b.id}">${myVote === b.id ? '✓ Voted as my next read' : 'Vote as my next read'}</button></p>` : '') +
     listenHTML(b) + socialHTML(b) + quizHTML(b) + ownerHTML(b) +
-    `<div class="dctl"><button type="button" data-a="prev">← Previous</button><button type="button" data-a="next">Next →</button><button type="button" class="primary" data-a="close">Shelve it</button>${b.recommender ? '' : '<button type="button" data-a="copylink">Copy link</button>'}${b.extra && isOwner ? '<button type="button" data-a="unshelve">Remove from shelf</button>' : ''}</div></div>`;
+    `<div class="dctl"><button type="button" data-a="prev">← Previous</button><button type="button" data-a="next">Next →</button><button type="button" class="primary" data-a="close">Shelve it</button>${b.recommender ? '' : '<button type="button" data-a="copylink">Copy link</button>'}${b.extra && (isOwner || STANDALONE) ? '<button type="button" data-a="unshelve">Remove from shelf</button>' : ''}</div></div>`;
   document.body.appendChild(wrap);
   const bookEl = wrap.querySelector('.dbook');
   const state = {wrap, el, S, i, bookEl, closing: false};
@@ -707,7 +709,30 @@ function localSearch(q) {
     return [b.id, words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0)];
   }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
 }
+async function olSearch(q) {
+  try {
+    const r = await fetch('https://openlibrary.org/search.json?limit=10&fields=key,title,author_name,first_publish_year,number_of_pages_median,cover_i,subject,first_sentence&q=' + encodeURIComponent(q));
+    const j = await r.json();
+    const genreOf = subs => {
+      const t = (subs || []).slice(0, 40).join(' ').toLowerCase(), g = [];
+      if (/fantasy|magic|wizard|fairy/.test(t)) g.push('Fantasy');
+      if (/science fiction|dystopi|space|robot/.test(t)) g.push('Sci-Fi');
+      if (/mystery|detective|thriller|crime|suspense/.test(t)) g.push('Mystery & Thriller');
+      if (/romance|love stor/.test(t)) g.push('Romance');
+      if (!g.length && /biography|history|science|self-help|essays|nonfiction|psychology|business|philosophy|education/.test(t) && !/fiction/.test(t)) g.push('Nonfiction');
+      if (!g.length) g.push('Fiction');
+      return g.slice(0, 2);
+    };
+    const books = (Array.isArray(j.docs) ? j.docs : []).filter(d => d && d.title).slice(0, 8).map(d => ({
+      title: String(d.title).slice(0, 300), author: String((d.author_name || [])[0] || '').slice(0, 200),
+      year: num(d.first_publish_year, 0, 3000, 0), pages: num(d.number_of_pages_median, 0, 5000, 0),
+      genres: genreOf(d.subject), blurb: String((d.first_sentence || [])[0] || '').slice(0, 400),
+      cover: Number.isInteger(d.cover_i) ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : ''}));
+    return {ids: localSearch(q), books};
+  } catch (e) { return {ids: localSearch(q), books: []}; }
+}
 async function smartSearch(q) {
+  if (STANDALONE) return olSearch(q);
   const sample = await getSample();
   if (!sample) return {ids: localSearch(q), local: true};
   const catalogue = ALL.map(withMeta).map(b => [b.id, b.title, b.author, b.year, b.genres.join(', '), (b.shelf === 'want' ? '(want to read) ' : '') + b.blurb.slice(0, 160)].join(' :: ')).join('\n');
@@ -749,10 +774,10 @@ function renderOutside(books, q) {
   $('#outside').hidden = !outsideBooks.length;
   $('#ocards').innerHTML = outsideBooks.map((r, i) => {
     const b = buildBook(r);
-    const acts = isOwner && dbRef
+    const acts = (isOwner && dbRef) || STANDALONE
       ? `<button type="button" data-k="${i}" data-act="read">+ Read</button><button type="button" data-k="${i}" data-act="want">+ Want to read</button>`
       : `<button type="button" data-k="${i}" data-act="rec">Recommend it</button>`;
-    return `<article class="ocard"><button type="button" class="oc-cover" data-k="${i}" data-act="view" aria-label="More about ${esc(r.title)}">${miniCover(b)}</button>` +
+    return `<article class="ocard"><button type="button" class="oc-cover" data-k="${i}" data-act="view" aria-label="More about ${esc(r.title)}">${coverThumb(r, b)}</button>` +
       `<div class="oc-t"><b>${esc(r.title)}</b><span>${esc(r.author)}${r.year ? ' · ' + r.year : ''}</span><div class="oc-a">${acts}</div></div></article>`;
   }).join('');
 }
@@ -803,6 +828,9 @@ function hsl2hex(h, s, l) {
   const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
   const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))));
   return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function coverThumb(r, b) {
+  return r.cover ? `<img class="mini olc" src="${esc(r.cover)}" alt="" loading="lazy">` : miniCover(b);
 }
 function buildBook(r) {
   const key = (r.title + '|' + r.author).toLowerCase();
@@ -1395,7 +1423,23 @@ function onShelf(title) {
   const t = k(title);
   return allBooks().find(b => k(b.title) === t);
 }
+function localShelf(which) { try { const v = JSON.parse(localStorage.getItem('vl-shelf-' + which) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function loadLocalShelves() {
+  const map = which => localShelf(which).filter(x => x && typeof x === 'object').slice(0, 300)
+    .map(x => ({...norm(x), id: String(x.id || '').replace(/[^a-z0-9-]/gi, '').slice(0, 40), shelf: which, extra: true}));
+  READ_X = map('read'); WANT_X = map('want');
+  rebuildAll(); renderPills(); refresh();
+}
 async function addToShelf(r, which) {
+  if (STANDALONE) {
+    const items = localShelf(which);
+    const genres = (r.genres || []).filter(g => GENRES.includes(g)).slice(0, 2);
+    const id = 'x-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    items.push({...buildBook(r), id, genres, cover: r.cover || '', blurb: String(r.blurb || '').slice(0, 400), mood: moodFor(genres), added_at: Date.now()});
+    try { localStorage.setItem('vl-shelf-' + which, JSON.stringify(items.slice(-300))); } catch (e) { throw new Error('This browser won’t let the page save books.'); }
+    loadLocalShelves();
+    return id;
+  }
   if (!dbRef || !isOwner) throw new Error('Only the owner of this library can add books to it.');
   const ref = dbRef.doc('shelf/' + which);
   const s = await ref.get();
@@ -1407,6 +1451,7 @@ async function addToShelf(r, which) {
   return id;
 }
 async function removeFromShelf(id, which) {
+  if (STANDALONE) { try { localStorage.setItem('vl-shelf-' + which, JSON.stringify(localShelf(which).filter(x => x.id !== id))); } catch (e) {} loadLocalShelves(); return; }
   const ref = dbRef.doc('shelf/' + which);
   const s = await ref.get();
   const items = (Array.isArray(s.data()?.items) ? s.data().items : []).filter(x => x.id !== id);
@@ -1453,14 +1498,14 @@ function foundStep(box, r, q) {
   const b = buildBook(r), mine = onShelf(r.title);
   const meta = [r.year || '', r.pages ? r.pages + ' pages' : ''].filter(Boolean).join(' · ');
   box.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="label">Found</div><h3 id="dlg-h">${esc(r.title)}</h3>` +
-    `<div class="row2" style="margin-top:12px">${miniCover(b)}<div style="flex:1"><p class="sub" style="margin:0 0 6px">${esc(r.author)}</p>` +
+    `<div class="row2" style="margin-top:12px">${coverThumb(r, b)}<div style="flex:1"><p class="sub" style="margin:0 0 6px">${esc(r.author)}</p>` +
     (meta ? `<p class="label" style="margin:0 0 10px">${esc(meta)}</p>` : '') +
     (r.genres.length ? `<div class="chips">${r.genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : '') +
     `<p style="margin:0;font-size:15.5px">${esc(r.blurb)}</p></div></div>` +
-    `<p class="hint">Details are looked up by Claude and may not match every edition.</p><p class="err" id="ferr" role="alert"></p>` +
+    `<p class="hint">${STANDALONE ? 'Details from Open Library. Books you add are saved in this browser only.' : 'Details are looked up by Claude and may not match every edition.'}</p><p class="err" id="ferr" role="alert"></p>` +
     `<div class="acts"><button type="button" id="fback">Back</button>` +
     (mine ? `<button type="button" class="primary" id="fshow">Show it on my shelf</button>`
-      : isOwner && dbRef ? `<button type="button" id="fadd-read">Add to Read</button><button type="button" class="primary" id="fadd-want">Add to Want to Read</button>`
+      : (isOwner && dbRef) || STANDALONE ? `<button type="button" id="fadd-read">Add to Read</button><button type="button" class="primary" id="fadd-want">Add to Want to Read</button>`
       : `<button type="button" class="primary" id="frec">Recommend it to me</button>`) + `</div>`;
   box.querySelector('.x').onclick = closeDlg;
   box.querySelector('#fback').onclick = () => findStep(box, q);
@@ -1884,6 +1929,7 @@ function openFromHash() {
   openBook(m[1]);
 }
 addEventListener('hashchange', openFromHash);
+if (STANDALONE) loadLocalShelves();
 setTimeout(openFromHash, 700);
 
 $('#rec-open').addEventListener('click', () => openDlg());
