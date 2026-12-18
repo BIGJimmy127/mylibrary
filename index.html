@@ -1231,7 +1231,63 @@ const Music = (() => {
 
 /* ---------- Read aloud ---------- */
 let ttsP = null, listening = null, ttsNow = null, ttsReady = false;
-const getTTS = () => ttsP || (ttsP = (window.claude?.use ? window.claude.use('tts') : Promise.resolve(null)).catch(() => null).then(t => {
+/* Browser voice (Web Speech API) for the public version, shaped like the Claude voice */
+function webVoices() {
+  const all = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return all.filter(v => /^en(-|_|$)/i.test(v.lang));
+}
+function pickWebVoice(name) {
+  const vs = webVoices();
+  return vs.find(v => v.name === name) || vs.find(v => /Google US English/.test(v.name)) || vs.find(v => /Natural|Samantha|Aria|Jenny/.test(v.name)) || vs.find(v => v.default) || vs[0] || null;
+}
+function webTTS() {
+  const ss = window.speechSynthesis;
+  let q = [], gen = 0, opts = {}, state = 'idle';
+  const lineCb = [], stateCb = [];
+  const emit = st => { state = st; stateCb.forEach(f => f({state: st})); };
+  const split = text => {
+    const out = [];
+    for (const para of String(text).split(/\n+/)) {
+      const sents = para.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+$/g) || [para];
+      let cur = '';
+      for (let x of sents) {
+        while (x.length > 240) { const cut = Math.max(x.lastIndexOf(',', 220), x.lastIndexOf(' ', 220), 120); out.push((cur + x.slice(0, cut + 1)).trim()); cur = ''; x = x.slice(cut + 1); }
+        if (cur && (cur + x).length > 220) { out.push(cur.trim()); cur = ''; }
+        cur += x;
+      }
+      if (cur.trim()) out.push(cur.trim());
+    }
+    return out.length ? out : [String(text)];
+  };
+  const enqueue = lines => lines.forEach(l => split(l.text).forEach((t, i) => q.push({text: t, id: i === 0 ? l.id : null, voice: l.voice})));
+  const next = g => {
+    if (g !== gen) return;
+    const it = q.shift();
+    if (!it) { emit('idle'); return; }
+    const u = new SpeechSynthesisUtterance(it.text);
+    const v = pickWebVoice(it.voice || '');
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = opts.rate || 1;
+    u.onstart = () => { if (g === gen && it.id) lineCb.forEach(f => f({id: it.id})); };
+    u.onend = () => next(g);
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') next(g); };
+    ss.speak(u);
+  };
+  return {
+    speak(lines, o = {}) { gen++; ss.cancel(); q = []; opts = o; enqueue(lines); emit('speaking'); next(gen); return Promise.resolve(); },
+    add(lines) { enqueue(lines); if (state === 'idle') { emit('speaking'); next(gen); } return Promise.resolve(); },
+    stop() { gen++; q = []; ss.cancel(); emit('idle'); return Promise.resolve(); },
+    pause() { ss.pause(); emit('paused'); return Promise.resolve(); },
+    resume() { ss.resume(); emit('speaking'); return Promise.resolve(); },
+    onLine(f) { lineCb.push(f); }, onState(f) { stateCb.push(f); }
+  };
+}
+if (window.speechSynthesis) {
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener?.('voiceschanged', () => document.querySelectorAll('select[data-a=lvoice]').forEach(sel => { if (STANDALONE) { const v = sel.value; sel.innerHTML = voiceOptions(); sel.value = v || ''; } }));
+  addEventListener('pagehide', () => speechSynthesis.cancel());
+}
+const getTTS = () => ttsP || (ttsP = (window.claude?.use ? window.claude.use('tts') : Promise.resolve(window.speechSynthesis ? webTTS() : null)).catch(() => null).then(t => {
   if (t) {
     t.onLine(({id}) => {
       const L = listening;
@@ -1262,6 +1318,11 @@ function moodFor(genres) {
   return genres.includes('Mystery & Thriller') ? 'eerie' : genres.includes('Fantasy') || genres.includes('Sci-Fi') ? 'wonder' : genres.includes('Romance') ? 'tender' : 'pastoral';
 }
 const VOICES = [['', 'My Claude voice'], ['buttery', 'Buttery'], ['airy', 'Airy'], ['glassy', 'Glassy'], ['rounded', 'Rounded']];
+function voiceOptions() {
+  const voice = pref('voice', '');
+  const list = STANDALONE ? [['', 'Browser voice'], ...webVoices().map(v => [v.name, v.name.replace(/^Microsoft |^Google /, '').replace(/ Online \(Natural\)/, ' (natural)').slice(0, 40)])] : VOICES;
+  return list.map(([v, n]) => `<option value="${esc(v)}"${v === voice ? ' selected' : ''}>${esc(n)}</option>`).join('');
+}
 function pref(k, d) { try { return localStorage.getItem('vl-' + k) ?? d; } catch (e) { return d; } }
 function setPref(k, v) { try { localStorage.setItem('vl-' + k, v); } catch (e) {} }
 function chapterOptions(b) {
@@ -1275,7 +1336,7 @@ function listenHTML(b) {
     `<span class="label">${b.audio ? 'The book, read aloud' : 'A spoken introduction'} · ${esc(Music.MOODS[b.mood].label)} music</span></div>` +
     `<div class="lopts">` +
     (b.audio ? `<label><span class="label">Start at</span><select data-a="lchap" aria-label="Chapter">${chapterOptions(b)}</select></label>` : '') +
-    `<label><span class="label">Voice</span><select data-a="lvoice" aria-label="Voice">${VOICES.map(([v, n]) => `<option value="${v}"${v === voice ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
+    `<label><span class="label">Voice</span><select data-a="lvoice" aria-label="Voice">${voiceOptions()}</select></label>` +
     `<label><span class="label">Sleep</span><select data-a="lsleep" aria-label="Sleep timer"><option value="0">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hour</option></select></label></div>` +
     `<div class="lctl" hidden><button type="button" data-a="lpause">Pause</button><button type="button" data-a="lstop">Stop</button>` +
     `<button type="button" data-a="lmusic" aria-pressed="${Music.on}">Music ${Music.on ? 'on' : 'off'}</button>` +
@@ -1357,7 +1418,7 @@ function startListening(b, panel) {
   const t = ttsNow;
   if (!t) {
     L.reader.classList.add('plain'); note.hidden = false;
-    note.textContent = STANDALONE ? 'Read along while the music plays.' : ttsReady ? 'Read-aloud isn’t available in this app or browser (it works in Chrome or Edge on a computer, signed in to claude.ai), so read along while the music plays.' : 'The voice is still loading. Press Listen again in a moment.';
+    note.textContent = STANDALONE ? 'This browser has no built-in voice, so read along while the music plays.' : ttsReady ? 'Read-aloud isn’t available in this app or browser (it works in Chrome or Edge on a computer, signed in to claude.ai), so read along while the music plays.' : 'The voice is still loading. Press Listen again in a moment.';
     L.state = 'speaking'; syncListen(L); return;
   }
   L.reader.classList.remove('plain');
